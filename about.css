@@ -89,3 +89,18 @@
   grid-template-columns: 1.5em minmax(0, 1fr);
   gap: 8px;
 }
+
+.about-footer-email {
+  display: inline-block;
+  padding: 10px 16px;
+  background: var(--blue);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.about-footer-email:hover {
+  background: color-mix(in srgb, var(--blue) 85%, var(--ink));
+  text-decoration: none;
+}
+@media (max-width: 760px) {
+  .about-footer-email { margin-top: 20px; }
+}

@@ -35,7 +35,7 @@
   .nav-roll > span {
     transition: transform 220ms ease;
   }
-  :is(a, button):hover .nav-roll > span {
+  :is(a, button, summary):is(:hover, :focus-visible) .nav-roll > span {
     transform: translateY(-100%);
   }
 }

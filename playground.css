@@ -64,7 +64,7 @@
 @media (max-width: 700px) {
   #viewer-site { margin-top: 16px; }
 
-  #project-viewer .viewer-media:not(:has(#viewer-video:not([hidden]))) {
+  #project-viewer .viewer-media:not(.is-video-strip):not(:has(#viewer-video:not([hidden]))) {
     width: 100%;
     height: 50dvh;
     aspect-ratio: auto;
@@ -79,16 +79,20 @@
 
 @media (max-width: 700px) {
   :root {
-    --category-nav-top: calc(50px + max(0px, (66px * var(--mobile-scale) - 50px) / 2));
-    --category-nav-height: 47px;
+    --category-nav-height: max(50px, 61px * var(--mobile-scale));
+    --category-footer-height: calc(var(--category-nav-height) + env(safe-area-inset-bottom));
   }
 
   .category-nav {
-    top: var(--category-nav-top);
+    top: auto;
+    bottom: env(safe-area-inset-bottom);
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     height: var(--category-nav-height);
   }
+
+  .play-footer { height: var(--category-footer-height); }
+  .play-footer .current-category { display: none; }
 
   .category-nav .category {
     height: 35px;
@@ -131,8 +135,7 @@
 
   .exhibit-scroll {
     position: fixed;
-    inset: calc(var(--category-nav-top) + var(--category-nav-height) + 8px) 0
-      calc(61px * var(--mobile-scale) + env(safe-area-inset-bottom));
+    inset: 50px 0 var(--category-footer-height);
     height: auto;
     overflow-x: hidden;
     overflow-y: auto;
@@ -242,6 +245,42 @@
     height: 100%;
     max-width: none;
     max-height: none;
+    scroll-snap-align: start;
+  }
+}
+
+@media (max-width: 700px) {
+  #project-viewer .viewer-media:has(#viewer-video:not([hidden])),
+  #project-viewer .viewer-media.is-video-strip {
+    height: auto;
+    min-height: 0;
+    aspect-ratio: auto;
+  }
+
+  #project-viewer #viewer-video,
+  .viewer-filmstrip video {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 50dvh;
+    aspect-ratio: auto 16 / 9;
+    object-fit: contain;
+  }
+
+  #project-viewer .viewer-media.is-video-strip {
+    width: 100%;
+    margin: 0;
+    scroll-snap-type: x mandatory;
+  }
+
+  .is-video-strip .viewer-filmstrip {
+    width: 100%;
+    height: auto;
+    align-items: center;
+  }
+
+  .viewer-filmstrip video {
+    flex: 0 0 100%;
     scroll-snap-align: start;
   }
 }

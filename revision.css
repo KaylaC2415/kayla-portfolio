@@ -1,7 +1,7 @@
 /* Figma 2488:4802 — desktop refinements and authored 402×874 mobile panoramas. */
 .exhibition-header{position:fixed;inset:0 0 auto;z-index:5;display:flex;justify-content:space-between;align-items:center;height:50px;padding:0 calc(20px * var(--exhibit-scale));pointer-events:none;gap:12px}
 .exhibition-header>*{pointer-events:auto}
-html:is([data-mode="product"],[data-mode="games"]) .exhibition-header .switch-counter{display:block;position:static;flex:none;left:auto;top:auto;background:#86d3e340;color:#000;border:1px solid #000;border-radius:20px;padding:calc(8px * var(--exhibit-scale)) calc(16px * var(--exhibit-scale));font:400 calc(17.6px * var(--exhibit-scale))/1 'Plus Jakarta Sans',sans-serif;white-space:nowrap}
+html:is([data-mode="product"],[data-mode="games"]) .exhibition-header .switch-counter{display:block;position:static;flex:none;left:auto;top:auto;background:#86d3e3;color:#000;border:1px solid #000;border-radius:20px;padding:calc(8px * var(--exhibit-scale)) calc(16px * var(--exhibit-scale));font:400 calc(17.6px * var(--exhibit-scale))/1 'Plus Jakarta Sans',sans-serif;white-space:nowrap}
 html[data-mode="games"] .exhibition-header .switch-counter{background:#ddf145}
 .visitor-gallery-button{display:flex;align-items:center;gap:calc(5px * var(--exhibit-scale));border:0;background:transparent;color:var(--ink);padding:4px 0;font:700 calc(22px * var(--exhibit-scale))/1.37 Manrope,sans-serif;white-space:nowrap}
 .visitor-gallery-button:hover{text-decoration:underline;text-underline-offset:5px}
@@ -244,7 +244,7 @@ html:root #mode-name,html:root .dark-scroll{display:none}
 @media(max-width:700px){
  .dark-intro .intro-chevrons{left:186px!important}
  .dark-manifesto{width:286px;height:126px}
- .dark-manifesto p{font-size:20px;width:100%;height:100%;align-self:center;display:grid;align-content:center;padding:0 16px;text-align:left}
+ .dark-manifesto p{font-size:17px;width:100%;height:100%;align-self:center;display:grid;align-content:center;padding:0 16px;text-align:left}
  .dark-manifesto span{display:none}
  .scroll-sign{top:395px}
  html:root .site-footer-index{display:none}
@@ -315,6 +315,8 @@ html:root #mode-name,html:root .dark-scroll{display:none}
     transform: none;
   }
 
+  .dark-canvas { gap: 64px; }
+
   .light-intro, .dark-intro,
   .light-project, .dark-project,
   .light-playground, .dark-playground,
@@ -333,7 +335,25 @@ html:root #mode-name,html:root .dark-scroll{display:none}
 
   .dark-intro {
     zoom: var(--games-intro-zoom, 1);
-    height: 416px;
+    --intro-art-scale: .9;
+    --intro-art-inset: calc(383px * (1 - var(--intro-art-scale)) / 2);
+    height: calc(416px * var(--intro-art-scale));
+  }
+
+  .dark-intro-art {
+    position: absolute;
+    inset: 0;
+    transform: scale(var(--intro-art-scale));
+    transform-origin: top center;
+  }
+
+  .dark-intro .dark-manifesto {
+    left: calc(var(--intro-art-inset) + 97px * var(--intro-art-scale));
+    right: var(--intro-art-inset);
+    top: calc(290px * var(--intro-art-scale));
+    bottom: 0;
+    width: auto;
+    height: auto;
   }
 
   .light-intro { height: auto; }
@@ -351,6 +371,12 @@ html:root #mode-name,html:root .dark-scroll{display:none}
       center / 42px 12px repeat-x;
   }
   .playground-ticket .ticket-holes i { display: none; }
+  .playground-ticket .ticket-caption-loop { left: auto; right: 16px; }
+  .playground-ticket .ticket-caption {
+    left: auto;
+    right: 147px;
+    transform: translateX(50%) rotate(-2.28deg);
+  }
   .dark-decoration { display: none; }
   html[data-mode="games"] .game-spotlight { display: none; }
 
@@ -370,7 +396,7 @@ html:root #mode-name,html:root .dark-scroll{display:none}
   }
 
   .project-plaque, .dark-caption { width: 100%; }
-  .dark-caption-top { flex-wrap: wrap; }
+  .dark-caption-top { flex-direction: column; align-items: flex-start; }
   .dark-caption h2 { font-size: 15.4px; }
   .dark-caption .dark-platform { font-size: 15px; }
   .light-closing h2 { font-size: 30.8px; line-height: 1.15; }

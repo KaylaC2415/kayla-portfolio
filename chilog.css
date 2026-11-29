@@ -36,3 +36,68 @@
 /* Lead with a concrete design decision before the process chapters. */
 /* Design highlight shares the article and chapter layout. */
 .chi-timeline-feature .chi-comparison{margin-top:28px}
+
+.chi-research-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding: 0;
+  margin: 0 0 28px;
+  list-style: none;
+}
+.chi-research-stats li {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #faede0;
+}
+.chi-research-stats li:nth-child(2) { background: #edf0e2; }
+.chi-research-stats li:nth-child(3) { background: #faeaf3; }
+.chi-research-stats li > span { font-size: 15.4px; line-height: 1.35; }
+.chi-research-stats strong { color: #9b4b00; font-size: 32px; line-height: 1.2; }
+.chi-research-stats li:nth-child(2) strong { color: #516512; }
+.chi-research-stats li:nth-child(3) strong { color: #9b4277; }
+
+.chi-group-toggle, .chi-table-label { display: none; }
+
+@media (max-width: 720px) {
+  #design-highlight .chi-comparison { width: 100%; }
+  #design-highlight .chi-comparison .case-image-trigger { height: auto; }
+  #design-highlight .chi-comparison img { width: 100%; height: auto; }
+  .chi-research-stats { grid-template-columns: 1fr; }
+  #research .chi-table-label {
+    display: block;
+    margin: 0;
+    color: var(--muted);
+    font-size: 14.3px;
+    line-height: 1.4;
+  }
+
+  .chi-group-label:has(+ .chi-group-toggle) { display: none; }
+  .chi-group-toggle {
+    position: sticky;
+    left: 0;
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    width: max-content;
+    min-width: 180px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 0;
+    background: #eeeae5;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .chi-group-toggle .nav-roll { white-space: nowrap; }
+  .chi-group-toggle::before { content: '▸' / ''; }
+  .chi-group-toggle[aria-expanded="true"]::before { content: '▾' / ''; }
+  .chi-group-toggle:focus-visible { outline-offset: -3px; }
+  .chi-table tbody:has(.chi-group-toggle[aria-expanded="false"]) > tr:not(.chi-table-group) {
+    display: none;
+  }
+}
