@@ -13,3 +13,29 @@
 
 .lightbox-close{padding:0;display:grid;place-items:center}
 .lightbox-close>.ui-icon{display:block;flex:none;margin:0;position:static;transform:none;width:24px;height:24px}
+
+:is(.about-header, .play-header, .gallery-header-bar) :is(a, button):hover {
+  text-decoration: none;
+}
+.nav-roll {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.nav-roll > span {
+  display: block;
+}
+.nav-roll > [aria-hidden] {
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .nav-roll > span {
+    transition: transform 220ms ease;
+  }
+  :is(a, button):hover .nav-roll > span {
+    transform: translateY(-100%);
+  }
+}

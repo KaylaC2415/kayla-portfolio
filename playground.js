@@ -90,10 +90,76 @@ let viewedProject=null,playing=false;
 function setAnimation(play){playing=play;viewerImage.style.visibility=(!viewedProject?.animated||play)?'visible':'hidden';viewerStill.hidden=!viewedProject?.animated||play;animationToggle.textContent=play?'Pause animation':'Play animation';animationToggle.setAttribute('aria-pressed',String(play));}
 let slideIndex=0;
 const viewerVideo=document.querySelector('#viewer-video');
+const viewerMedia=viewer.querySelector('.viewer-media');
+const viewerControls=viewer.querySelector('.viewer-controls');
+const scrollProgress=viewer.querySelector('.viewer-scroll-progress');
+const scrollThumb=scrollProgress.firstElementChild;
+const filmstrip=document.createElement('div');
+filmstrip.className='viewer-filmstrip';
+filmstrip.hidden=true;
+viewerMedia.append(filmstrip);
+let stripSlides=[];
+function configureFilmstrip(){
+ const slides=viewedProject.media||[{src:viewedProject.src,type:'img'}];
+ stripSlides=mobilePlayground.matches&&!viewedProject.animated&&slides.every(slide=>slide.type==='img')?slides:[];
+ filmstrip.replaceChildren();
+ filmstrip.hidden=!stripSlides.length;
+ viewerMedia.classList.toggle('is-filmstrip',stripSlides.length>0);
+ for(const slide of stripSlides){
+  const image=document.createElement('img');
+  image.src=slide.src;
+  image.alt=slide.alt||viewedProject.title;
+  filmstrip.append(image);
+ }
+ viewerVideo.pause();
+ viewerMedia.scrollLeft=0;
+}
+function updateScrollProgress(){
+ const {clientWidth,scrollWidth,scrollLeft}=viewerMedia;
+ const overflow=scrollWidth-clientWidth;
+ scrollProgress.hidden=!stripSlides.length||!clientWidth||overflow<=1;
+ if(scrollProgress.hidden)return;
+ const progress=Math.max(0,Math.min(1,scrollLeft/overflow));
+ const visibleFraction=clientWidth/scrollWidth;
+ scrollThumb.style.width=(visibleFraction*100)+'%';
+ scrollThumb.style.marginInlineStart=(progress*(1-visibleFraction)*100)+'%';
+}
+const stripResizeObserver=new ResizeObserver(updateScrollProgress);
+stripResizeObserver.observe(viewerMedia);
+stripResizeObserver.observe(filmstrip);
+viewerMedia.addEventListener('scroll',()=>{
+ if(!stripSlides.length)return;
+ const left=viewerMedia.getBoundingClientRect().left;
+ let current=0;
+ for(const [index,image] of Array.from(filmstrip.children).entries()){
+  if(image.getBoundingClientRect().left<=left+12)current=index;
+ }
+ if(viewerMedia.scrollLeft>0&&viewerMedia.scrollLeft+viewerMedia.clientWidth>=viewerMedia.scrollWidth-2){
+  current=stripSlides.length-1;
+ }
+ slideIndex=current;
+ updateScrollProgress();
+},{passive:true});
+mobilePlayground.addEventListener('change',()=>{
+ if(!viewer.open)return;
+ configureFilmstrip();
+ showSlide(0);
+});
 function showSlide(index){
  const slides=viewedProject.media||[{src:viewedProject.src,type:'img'}];
  slideIndex=(index+slides.length)%slides.length;
- document.querySelector('.viewer-controls').hidden=slides.length<2;
+ viewerControls.hidden=stripSlides.length>0||slides.length<2;
+ if(stripSlides.length){
+  viewerVideo.hidden=true;
+  viewerImage.hidden=true;
+  viewerStill.hidden=true;
+  animationToggle.hidden=true;
+  const image=filmstrip.children[slideIndex];
+  viewerMedia.scrollLeft+=image.getBoundingClientRect().left-viewerMedia.getBoundingClientRect().left;
+  updateScrollProgress();
+  return;
+ }
+ scrollProgress.hidden=true;
  const slide=slides[slideIndex],isVideo=slide.type==='video';
  viewerVideo.pause();viewerVideo.removeAttribute('src');viewerVideo.hidden=!isVideo;
  viewerImage.hidden=isVideo;viewerStill.hidden=true;
@@ -103,7 +169,7 @@ function showSlide(index){
  if(isVideo){viewerVideo.src=slide.src;viewerVideo.load();if(!reduced.matches)viewerVideo.play().catch(()=>{});}
  else {viewerImage.alt=slide.alt||viewedProject.title;viewerImage.removeAttribute('width');viewerImage.removeAttribute('height');viewerImage.onload=()=>{if(viewedProject.animated){viewerStill.width=viewerImage.naturalWidth;viewerStill.height=viewerImage.naturalHeight;viewerStill.getContext('2d').drawImage(viewerImage,0,0)}};viewerImage.src=slide.src;setAnimation(false);}
 }
-function openProject(index){viewedProject=projects[index];viewer.dataset.category=viewedProject.category;viewer.style.setProperty('--viewer-accent',{'ui-ux':'#f9c8de',visuals:'#ff7d65',games:'#f5f2d3',motions:'#fae592'}[viewedProject.category]);const site=document.querySelector('#viewer-site');site.hidden=!viewedProject.url;if(viewedProject.url){site.href=viewedProject.url;site.firstChild.textContent=viewedProject.category==='games'?'Play game ':'View site ';}document.querySelector('#viewer-title').textContent=viewedProject.title;document.querySelector('#viewer-meta').textContent=viewedProject.meta;document.querySelector('#viewer-description').textContent=viewedProject.description||'';showSlide(0);viewer.showModal();}
+function openProject(index){viewedProject=projects[index];viewer.dataset.category=viewedProject.category;viewer.style.setProperty('--viewer-accent',{'ui-ux':'#f9c8de',visuals:'#ff7d65',games:'#f5f2d3',motions:'#fae592'}[viewedProject.category]);const site=document.querySelector('#viewer-site');site.hidden=!viewedProject.url;if(viewedProject.url){site.href=viewedProject.url;site.firstChild.textContent=viewedProject.category==='games'?'Play game ':'View site ';}document.querySelector('#viewer-title').textContent=viewedProject.title;document.querySelector('#viewer-meta').textContent=viewedProject.meta;document.querySelector('#viewer-description').textContent=viewedProject.description||'';configureFilmstrip();viewer.showModal();showSlide(0);}
 document.querySelector('#viewer-prev').addEventListener('click',()=>showSlide(slideIndex-1));
 document.querySelector('#viewer-next').addEventListener('click',()=>showSlide(slideIndex+1));
 viewer.addEventListener('keydown',event=>{if(event.target===viewerVideo)return;if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();showSlide(slideIndex+(event.key==='ArrowRight'?1:-1))}});

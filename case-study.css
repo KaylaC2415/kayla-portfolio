@@ -94,7 +94,7 @@ body:has(.case-lightbox[open]){overflow:hidden}
 
 .case-header .back-link{font-weight:500}
 
-.case-header .back-link,.case-header .back-link>span:last-child{font-size:15.4px}
+.case-header .back-link,.case-header .back-link>span:last-child{font-size:15px}
 
 /* Image-grid rhythm: reset figure margins so the gap is the actual space. */
 :root{--case-grid-gap:16px}
