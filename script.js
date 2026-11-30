@@ -88,8 +88,9 @@ document.querySelectorAll('.project-cover-link,[data-playground-entry]').forEach
  link.addEventListener('pointerdown',prepareNavigation);
  link.addEventListener('click',prepareNavigation);
 });
+const galleryReturnParams = consumeNavigationParams('return', 'project');
 function restoreGalleryEntry(){
- const params=new URLSearchParams(location.search);const returnId=params.get('return');let saved=history.state?.galleryPosition;
+ const params=galleryReturnParams;const returnId=params.get('return');let saved=history.state?.galleryPosition;
  if(returnId){try{saved=JSON.parse(sessionStorage.getItem(galleryStoragePrefix+returnId))||saved}catch{}}
  if(saved&&saved.mode===root.dataset.mode){gallery.scrollTo({left:saved.left,top:saved.top??0,behavior:'instant'});updateIndex()}
  else if(params.get('project')==='eyes-off'&&root.dataset.mode==='games'){const piece=document.querySelector('.dark-project-two');scrollToPiece(piece,Math.max(0,stopLeft(piece)-innerWidth*.15),'instant');updateIndex()}

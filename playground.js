@@ -72,7 +72,7 @@ exhibit.addEventListener('wheel',event=>{if(mobilePlayground.matches||event.ctrl
 exhibit.addEventListener('keydown',event=>{if(event.target!==exhibit||mobilePlayground.matches)return;let left;if(event.key==='ArrowRight')left=exhibit.scrollLeft+innerWidth*.8;if(event.key==='ArrowLeft')left=exhibit.scrollLeft-innerWidth*.8;if(event.key==='Home')left=0;if(event.key==='End')left=exhibit.scrollWidth;if(left!==undefined){event.preventDefault();exhibit.scrollTo({left,behavior:reduced.matches?'instant':'smooth'})}});
 addEventListener('resize',()=>{resizeRoom();updateCategory()});
 addEventListener('popstate',()=>goToCategory(location.hash.slice(1)||'ui-ux',false));
-const params=new URLSearchParams(location.search);
+const params=consumeNavigationParams('from', 'return', 'position');
 requestAnimationFrame(()=>{
  const position = Number(params.get('position'));
  if (params.has('position') && Number.isFinite(position) && position >= 0) {
@@ -324,7 +324,7 @@ document.querySelectorAll('.dialog-close').forEach(button=>button.addEventListen
 document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom){if(dialog===viewer)closeProjectViewer();else dialog.close()}}));
 
 const aboutPanel=document.querySelector('#about-dialog');
-document.querySelector('.about-me-button').addEventListener('click',()=>{const url=new URL('about.html',location.href);const params=new URLSearchParams(location.search);url.searchParams.set('from',params.get('from')||'product');if(params.get('return'))url.searchParams.set('return',params.get('return'));url.searchParams.set('origin','playground');url.searchParams.set('category',activeCategory||'ui-ux');url.searchParams.set('position',String(exhibit.scrollLeft));location.href=url.href});
+document.querySelector('.about-me-button').addEventListener('click',()=>{const url=new URL('about.html',location.href);url.searchParams.set('from',params.get('from')||'product');if(params.get('return'))url.searchParams.set('return',params.get('return'));url.searchParams.set('origin','playground');url.searchParams.set('category',activeCategory||'ui-ux');url.searchParams.set('position',String(exhibit.scrollLeft));location.href=url.href});
 document.querySelector('.about-close').addEventListener('click',()=>aboutPanel.close());
 
 // Decode and play only artwork that is currently inside the exhibition viewport.

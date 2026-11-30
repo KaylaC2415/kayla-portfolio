@@ -1,5 +1,5 @@
 // Return to the same gallery entry, including when this article was opened in a new tab.
-const caseParams=new URLSearchParams(location.search);
+const caseParams=consumeNavigationParams('return');
 const returnId=caseParams.get('return');
 const galleryURL=new URL('./',location.href);
 galleryURL.searchParams.set('mode',document.documentElement.dataset.mode==='games'?'games':'product');
@@ -7,13 +7,30 @@ galleryURL.searchParams.set('project',document.documentElement.dataset.project||
 if(returnId)galleryURL.searchParams.set('return',returnId);
 document.querySelectorAll('[data-gallery-return]').forEach(link=>link.href=galleryURL.href);
 const chapterLinks=[...document.querySelectorAll('.case-outline a')];
-const chapterObserver=new IntersectionObserver(entries=>{
- const visible=entries.filter(e=>e.isIntersecting).sort((a,b)=>a.boundingClientRect.top-b.boundingClientRect.top);
- if(!visible.length)return;
- const id=visible[0].target.id;
- chapterLinks.forEach(link=>{if(link.hash==='#'+id)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current')});
-},{rootMargin:'-100px 0px -60% 0px',threshold:0});
-document.querySelectorAll('.case-section').forEach(section=>chapterObserver.observe(section));
+const chapters = chapterLinks.map(link => document.getElementById(link.hash.slice(1)));
+let chapterFrame = 0;
+function updateCurrentChapter() {
+ chapterFrame = 0;
+ const scroller = document.scrollingElement;
+ const maxScroll = scroller.scrollHeight - scroller.clientHeight;
+ const atBottom = maxScroll > 0 && scroller.scrollTop >= maxScroll - 2;
+ const readingLine = innerHeight * .4;
+ const current = atBottom
+  ? chapters.findLastIndex(Boolean)
+  : chapters.findLastIndex(section => section && section.getBoundingClientRect().top <= readingLine);
+ chapterLinks.forEach((link, index) => {
+  if (index === current) link.setAttribute('aria-current', 'location');
+  else link.removeAttribute('aria-current');
+ });
+}
+function queueChapterUpdate() {
+ if (!chapterFrame) chapterFrame = requestAnimationFrame(updateCurrentChapter);
+}
+addEventListener('scroll', queueChapterUpdate, {passive:true});
+addEventListener('resize', queueChapterUpdate);
+addEventListener('pageshow', queueChapterUpdate);
+new ResizeObserver(queueChapterUpdate).observe(document.body);
+queueChapterUpdate();
 
 function resizeCaseNavigation(){document.documentElement.style.setProperty('--scale',String(innerHeight/982));document.documentElement.style.setProperty('--mobile-scale',String(Math.min(innerWidth/402,innerHeight/874)));}
 resizeCaseNavigation();addEventListener('resize',resizeCaseNavigation);

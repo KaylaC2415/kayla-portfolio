@@ -1,4 +1,4 @@
-const aboutParams = new URLSearchParams(location.search);
+const aboutParams = consumeNavigationParams('from', 'return', 'origin', 'category', 'position');
 const fromPlayground = aboutParams.get('origin') === 'playground';
 const previousPage = new URL(fromPlayground ? 'playground.html' : './', location.href);
 const mode = aboutParams.get('from') === 'games' ? 'games' : 'product';
