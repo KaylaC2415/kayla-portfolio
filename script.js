@@ -16,6 +16,13 @@ let current=0;
 let returnFrame=0,transitionTimer=0;
 function cancelModeReturn(){cancelAnimationFrame(returnFrame);clearTimeout(transitionTimer)}
 const headerBar = document.querySelector('.gallery-header-bar');
+const homeLink = headerBar.querySelector('.header-name');
+homeLink.addEventListener('click', event => {
+ if (homeLink.href !== location.href || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+ event.preventDefault();
+ history.replaceState(null, '', location.href);
+ location.reload();
+});
 let lastHeaderScrollTop = 0;
 function updateHeaderVisibility() {
  if (!mobileGallery.matches) return;
@@ -31,6 +38,7 @@ function setMode(mode,writeURL=true,transition=false){
  cancelModeReturn();const previousLeft=gallery.scrollLeft;
  const previousMode=root.dataset.mode;
  const game=mode==='games';root.dataset.mode=game?'games':'product';
+ homeLink.href='./?mode='+root.dataset.mode;
  document.querySelector('#mode-name').textContent=game?'Game & Interaction':'Product Design';
  toggle.setAttribute('aria-checked',String(game));
  document.querySelector('meta[name="theme-color"]').content=game?'#05040f':'#fef9f5';
@@ -84,7 +92,7 @@ function rememberGalleryEntry(){
  return state;
 }
 document.querySelectorAll('.project-cover-link,[data-playground-entry]').forEach(link=>{
- const prepareNavigation=()=>{rememberGalleryEntry();const url=new URL(link.href);url.searchParams.set('return',galleryEntryId);if(link.matches('[data-playground-entry]'))url.searchParams.set('from',root.dataset.mode);link.href=url.href};
+ const prepareNavigation=()=>{rememberGalleryEntry();const url=new URL(link.href);url.searchParams.set('return',galleryEntryId);url.searchParams.set('from',root.dataset.mode);link.href=url.href};
  link.addEventListener('pointerdown',prepareNavigation);
  link.addEventListener('click',prepareNavigation);
 });

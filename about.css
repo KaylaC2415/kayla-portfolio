@@ -2,7 +2,7 @@
 
 /* Match case study navigation and keep publication metadata static. */
 .about-header{height:50px;font-size:15.4px}
-.about-header .about-name{display:block;margin-inline-start:auto;font-weight:700}
+.about-header .about-name{display:block;font-weight:700}
 .appearance h3 a{display:inline;cursor:pointer}
 .appearance>span{cursor:default}
 .off-screen{display:block}
@@ -68,7 +68,7 @@
   padding-top: 0;
 }
 
-.about-header .back-link { font-size: 15px; }
+.about-header { justify-content: flex-start; }
 
 .portrait-composition figcaption {
   font: 600 18px/1.2 Caveat, "Bradley Hand", cursive;
@@ -110,4 +110,18 @@
 
 .about-footer-email .nav-roll > [aria-hidden] {
   width: 100%;
+}
+
+@media (min-width: 761px) {
+  .portrait-composition {
+    width: 60%;
+    justify-self: center;
+    padding: 0 36px 34px 0;
+  }
+
+  .portrait { padding: 6px 6px 0; }
+  .portrait img { height: auto; aspect-ratio: 4 / 5; }
+  .chita { right: -3px; bottom: -6px; width: 111px; padding: 5px; }
+  .chita img { height: 93px; }
+  .portrait-composition figcaption { font-size: 11px; }
 }

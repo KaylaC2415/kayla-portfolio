@@ -39,3 +39,32 @@
     transform: translateY(-100%);
   }
 }
+
+:root {
+  --wordmark-inset: calc(100dvh * 20 / 982);
+  --wordmark-safe-top: 0px;
+}
+@media (max-width: 700px) {
+  :root {
+    --wordmark-inset: 20px;
+    --wordmark-safe-top: env(safe-area-inset-top);
+  }
+}
+@media (max-width: 360px) {
+  :root { --wordmark-inset: 12px; }
+}
+
+html:root :is(.gallery-header-bar, .case-header, .about-header, .play-header) .site-wordmark {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  height: 50px;
+  font: 700 16.5px/1.37 Manrope, sans-serif;
+  text-decoration: none;
+}
+html:root .gallery-header-bar .site-wordmark { left: var(--wordmark-inset); }
+html:root :is(.case-header, .about-header, .play-header) {
+  padding-block: var(--wordmark-safe-top) 0;
+  padding-inline-start: var(--wordmark-inset);
+  height: calc(50px + var(--wordmark-safe-top));
+}

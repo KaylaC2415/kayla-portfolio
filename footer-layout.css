@@ -104,3 +104,5 @@ html:root .site-footer-index{font-size:15px;line-height:1.37}
   html:root .gallery-header-bar .exhibition-nav { gap: 10px; }
   html:root .gallery-header-bar { padding-inline: 12px; }
 }
+
+.gallery-header-bar .header-name { text-decoration: none; pointer-events: auto; }

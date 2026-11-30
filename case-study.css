@@ -120,7 +120,7 @@ body:has(.case-lightbox[open]){overflow:hidden}
 .case-section>.screen-grid+p,.case-section>figure+p,.case-section>.tcg-demo-grid+p,.case-section>.chi-video-grid+p{margin-top:32px}
 @media(max-width:720px){.case-section>.screen-grid+p,.case-section>figure+p,.case-section>.tcg-demo-grid+p,.case-section>.chi-video-grid+p{margin-top:24px}}
 
-.case-header .case-name{font-size:15.4px;font-weight:700;cursor:default}
+.case-header .case-name{font-size:15.4px;font-weight:700}
 
 /* Use the shared rolling label on case study controls, including wrapped chapter titles. */
 :is(a, button, summary):has(.nav-roll):hover {

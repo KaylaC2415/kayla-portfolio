@@ -1,8 +1,9 @@
 // Return to the same gallery entry, including when this article was opened in a new tab.
-const caseParams=consumeNavigationParams('return');
+const caseParams=consumeNavigationParams('return', 'from');
 const returnId=caseParams.get('return');
 const galleryURL=new URL('./',location.href);
-galleryURL.searchParams.set('mode',document.documentElement.dataset.mode==='games'?'games':'product');
+const originMode = caseParams.get('from') || document.documentElement.dataset.mode;
+galleryURL.searchParams.set('mode',originMode==='games'?'games':'product');
 galleryURL.searchParams.set('project',document.documentElement.dataset.project||'event-content-workspace');
 if(returnId)galleryURL.searchParams.set('return',returnId);
 document.querySelectorAll('[data-gallery-return]').forEach(link=>link.href=galleryURL.href);
