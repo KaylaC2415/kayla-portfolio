@@ -19,21 +19,17 @@ html:root .visitor-arrow{width:calc(15px * var(--footer-scale));height:calc(15px
 html:root :is(.visitor-gallery-button,.play-header>.visitor-button,.play-header>.back-link){font-weight:500}
 
 html:root .exhibition-nav{position:fixed;z-index:20;right:calc(20px * var(--footer-scale));top:0;height:50px;display:flex;align-items:center;gap:24px;pointer-events:auto}
-html:root .exhibition-nav :is(.visitor-gallery-button,.about-me-button){position:static;display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:inherit;font:500 15px/1.37 Manrope,sans-serif;cursor:pointer;white-space:nowrap}
+html:root .exhibition-nav :is(.visitor-gallery-button,.about-me-button,.playground-nav-link){position:static;display:inline-flex;align-items:center;gap:5px;padding:0;border:0;background:none;color:inherit;font:500 15px/1.37 Manrope,sans-serif;cursor:pointer;white-space:nowrap}
 html[data-mode="games"] .exhibition-nav{color:#f7f5ff}
 html[data-mode="product"] .exhibition-nav{color:#000}
+.playground-nav-link{text-decoration:none}
 .exhibition-nav button:hover{text-decoration:underline;text-underline-offset:4px}
 html:root .play-header>.return-link{font:500 15px/1.37 Manrope,sans-serif}
-.switch-counter{opacity:0;pointer-events:none}
 #about-dialog{background:#fef9f5;color:#20221f;border:1px solid currentColor;padding:40px;max-width:calc(100vw - 32px)}
 #about-dialog::backdrop{background:#000a}.about-close{position:absolute;right:10px;top:10px;border:0;background:transparent;width:30px;height:30px;cursor:pointer}#about-dialog h2{font:700 30.8px/1.2 Manrope,sans-serif}#about-dialog p,#about-dialog a{font:400 17.6px/1.5 Manrope,sans-serif}
 @media(max-width:700px){html:root .exhibition-nav{right:calc(12px * var(--mobile-scale));gap:16px}html:root .exhibition-nav :is(.visitor-gallery-button,.about-me-button){font-size:15px}}
 
-@media(max-width:700px){html:root .switch-counter{top:calc(72px * var(--mobile-scale))}}
 
-/* Switch feedback sits above the control at every screen size. */
-html:root:is([data-mode="product"],[data-mode="games"]) .exhibition-header .switch-counter{position:fixed;left:50%;right:auto;top:auto;bottom:calc(140px * var(--exhibit-scale) + env(safe-area-inset-bottom));translate:-50% 0;pointer-events:none;z-index:21}
-@media(max-width:700px){html:root:is([data-mode="product"],[data-mode="games"]) .exhibition-header .switch-counter{top:auto;bottom:calc(110px * var(--mobile-scale) + env(safe-area-inset-bottom))}}
 
 /* Shared header baseline and exhibition identity. */
 .header-name{position:fixed;z-index:20;left:calc(20px * var(--footer-scale));top:0;height:50px;display:flex;align-items:center;font:500 15.4px/1.37 Manrope,sans-serif;color:inherit}
@@ -52,7 +48,6 @@ html:root .header-name,html:root #mode-name{font-size:16.5px;line-height:1.37}
 
 /* Anchor controls to the viewport, independent of footer layout. */
 html:root:is([data-mode="product"],[data-mode="games"]) .mode-switch{position:fixed;left:50vw;right:auto;margin:0;translate:0 0;transform:translateX(-50%)}
-html:root:is([data-mode="product"],[data-mode="games"]) .exhibition-header .switch-counter{left:50vw;right:auto;margin:0;translate:-50% 0}
 
 /* Visitor Gallery is deferred to the next release. */
 html:root :is(.visitor-gallery-button,.visitor-button){display:none!important}
@@ -103,4 +98,9 @@ html:root .site-footer-index{font-size:15px;line-height:1.37}
   html[data-mode] .gallery-header-bar.is-hidden:not(:focus-within) {
     transition: none;
   }
+}
+
+@media (max-width: 360px) {
+  html:root .gallery-header-bar .exhibition-nav { gap: 10px; }
+  html:root .gallery-header-bar { padding-inline: 12px; }
 }

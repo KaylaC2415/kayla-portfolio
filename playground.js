@@ -72,10 +72,17 @@ exhibit.addEventListener('wheel',event=>{if(mobilePlayground.matches||event.ctrl
 exhibit.addEventListener('keydown',event=>{if(event.target!==exhibit||mobilePlayground.matches)return;let left;if(event.key==='ArrowRight')left=exhibit.scrollLeft+innerWidth*.8;if(event.key==='ArrowLeft')left=exhibit.scrollLeft-innerWidth*.8;if(event.key==='Home')left=0;if(event.key==='End')left=exhibit.scrollWidth;if(left!==undefined){event.preventDefault();exhibit.scrollTo({left,behavior:reduced.matches?'instant':'smooth'})}});
 addEventListener('resize',()=>{resizeRoom();updateCategory()});
 addEventListener('popstate',()=>goToCategory(location.hash.slice(1)||'ui-ux',false));
-requestAnimationFrame(()=>{goToCategory(location.hash.slice(1)||'ui-ux',false);updateCategory()});
-document.fonts.ready.then(updateCategory);
-// Both gallery modes use the same page; the return token identifies the entry to restore.
 const params=new URLSearchParams(location.search);
+requestAnimationFrame(()=>{
+ const position = Number(params.get('position'));
+ if (params.has('position') && Number.isFinite(position) && position >= 0) {
+  exhibit.scrollTo({left:position,behavior:'instant'});
+ } else {
+  goToCategory(location.hash.slice(1)||'ui-ux',false);
+ }
+ updateCategory();
+});
+document.fonts.ready.then(updateCategory);
 const originMode=params.get('from')==='games'?'games':'product';
 const galleryURL=new URL('./',location.href);galleryURL.searchParams.set('mode',originMode);
 if(params.get('return'))galleryURL.searchParams.set('return',params.get('return'));
@@ -172,8 +179,14 @@ mobilePlayground.addEventListener('change',()=>{
  showSlide(0);
 });
 let imageSlideMotion;
+let outgoingImage;
+function clearOutgoingImage() {
+ outgoingImage?.remove();
+ outgoingImage = null;
+}
 function showSlide(index,direction=0){
  imageSlideMotion?.cancel();
+ clearOutgoingImage();
  const slides=viewedProject.media||[{src:viewedProject.src,type:'img'}];
  slideIndex=(index+slides.length)%slides.length;
  viewerControls.hidden=stripSlides.length>0||slides.length<2;
@@ -190,6 +203,24 @@ function showSlide(index,direction=0){
  }
  scrollProgress.hidden=true;
  const slide=slides[slideIndex],isVideo=slide.type==='video';
+ const slideImages = direction && slides.length > 1 && !mobilePlayground.matches && !reduced.matches && viewer.open && !closingViewer;
+ if (slideImages && !isVideo && !viewerImage.hidden && viewerImage.complete && viewerImage.naturalWidth) {
+  const image = viewerStill.hidden ? viewerImage : viewerStill;
+  const rect = image.getBoundingClientRect();
+  const mediaRect = viewerMedia.getBoundingClientRect();
+  outgoingImage = document.createElement('canvas');
+  outgoingImage.width = Math.max(1, Math.round(rect.width));
+  outgoingImage.height = Math.max(1, Math.round(rect.height));
+  outgoingImage.getContext('2d').drawImage(image, 0, 0, outgoingImage.width, outgoingImage.height);
+  outgoingImage.className = 'viewer-outgoing-image';
+  outgoingImage.setAttribute('aria-hidden', 'true');
+  Object.assign(outgoingImage.style, {
+   left: `${rect.left - mediaRect.left}px`, top: `${rect.top - mediaRect.top}px`,
+   width: `${rect.width}px`, height: `${rect.height}px`,
+  });
+  viewerMedia.append(outgoingImage);
+ }
+ viewerImage.onerror = clearOutgoingImage;
  pauseStripVideos();viewerVideo.pause();viewerVideo.removeAttribute('src');viewerVideo.hidden=!isVideo;
  viewerImage.hidden=isVideo;viewerStill.hidden=true;
  animationToggle.hidden=isVideo||!viewedProject.animated;
@@ -211,7 +242,20 @@ function showSlide(index,direction=0){
     viewerStill.height=viewerImage.naturalHeight;
     viewerStill.getContext('2d').drawImage(viewerImage,0,0);
    }
-   if(!direction||slides.length<2||mobilePlayground.matches||reduced.matches||!viewer.open)return;
+   if(!slideImages || mobilePlayground.matches || reduced.matches || !viewer.open || closingViewer) {
+    clearOutgoingImage();
+    return;
+   }
+   if (outgoingImage) {
+    const departing = outgoingImage;
+    const departure = departing.animate(
+     [{translate:'0 0',opacity:1},{translate:`${direction * -23}% 0`,opacity:0}],
+     {duration:520,easing:viewerEasing,fill:'forwards'}
+    );
+    departure.finished.then(() => {
+     if (outgoingImage === departing) clearOutgoingImage();
+    });
+   }
    const image=viewerStill.hidden?viewerImage:viewerStill;
    imageSlideMotion=image.animate(
     [{translate:`${direction*23}% 0`,opacity:.45},{translate:'0 0',opacity:1}],
@@ -253,6 +297,7 @@ viewer.addEventListener('cancel',event=>{
 });
 viewer.addEventListener('close',()=>{
  viewerImage.onload=null;
+ clearOutgoingImage();
  imageSlideMotion?.cancel();
  viewerMotion?.cancel();
  viewer.classList.remove('viewer-closing');
@@ -260,6 +305,7 @@ viewer.addEventListener('close',()=>{
 });
 reduced.addEventListener('change',()=>{
  if(!reduced.matches)return;
+ clearOutgoingImage();
  imageSlideMotion?.cancel();
  if(closingViewer)viewer.close();
  else viewerMotion?.cancel();
@@ -278,7 +324,7 @@ document.querySelectorAll('.dialog-close').forEach(button=>button.addEventListen
 document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom){if(dialog===viewer)closeProjectViewer();else dialog.close()}}));
 
 const aboutPanel=document.querySelector('#about-dialog');
-document.querySelector('.about-me-button').addEventListener('click',()=>{const url=new URL('about.html',location.href);const params=new URLSearchParams(location.search);url.searchParams.set('from',params.get('from')||'product');if(params.get('return'))url.searchParams.set('return',params.get('return'));url.searchParams.set('origin','playground');url.searchParams.set('category',activeCategory||'ui-ux');location.href=url.href});
+document.querySelector('.about-me-button').addEventListener('click',()=>{const url=new URL('about.html',location.href);const params=new URLSearchParams(location.search);url.searchParams.set('from',params.get('from')||'product');if(params.get('return'))url.searchParams.set('return',params.get('return'));url.searchParams.set('origin','playground');url.searchParams.set('category',activeCategory||'ui-ux');url.searchParams.set('position',String(exhibit.scrollLeft));location.href=url.href});
 document.querySelector('.about-close').addEventListener('click',()=>aboutPanel.close());
 
 // Decode and play only artwork that is currently inside the exhibition viewport.

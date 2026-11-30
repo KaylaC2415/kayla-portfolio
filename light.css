@@ -1,5 +1,5 @@
 /* Refined light mode — Figma 2444:3770, 4032 × 982 panorama. */
-.light-world,.switch-counter,.figma-switch,.light-piece-next{display:none}
+.light-world,.figma-switch,.light-piece-next{display:none}
 html[data-mode="product"]{--paper:#fef9f5;--ink:#000;--exhibit-scale:1;font-family:Manrope,Arial,sans-serif}
 html[data-mode="product"] body{font-family:Manrope,Arial,sans-serif}
 html[data-mode="product"] header,html[data-mode="product"] .wall{display:none}
@@ -33,7 +33,6 @@ html[data-mode="product"] .light-world{display:block;position:relative;width:cal
 .playground-spark{position:absolute;left:29px;top:262px}
 .light-closing{position:absolute;left:3350px;top:330px;width:459px;display:flex;flex-direction:column;gap:60px}
 .light-closing h2{font:400 44px/75.9px Manrope,sans-serif;letter-spacing:0;margin:0}.light-closing strong{display:block;font-size:55px;font-weight:600}.light-closing>a{font-size:22px;line-height:1.37;overflow-wrap:anywhere}
-html[data-mode="product"] .switch-counter{display:block;position:fixed;z-index:3;left:calc(58px * var(--exhibit-scale));top:calc(45px * var(--exhibit-scale));border:1px solid #000;border-radius:20px;background:#86d3e340;padding:calc(8px * var(--exhibit-scale)) calc(16px * var(--exhibit-scale));font:400 calc(17.6px * var(--exhibit-scale))/1 'Plus Jakarta Sans',sans-serif}
 html[data-mode="product"] footer{height:calc(75px * var(--exhibit-scale) + env(safe-area-inset-bottom));min-height:0;padding:0 0 env(safe-area-inset-bottom);border-top:calc(3px * var(--exhibit-scale)) solid #000;background:linear-gradient(#0000001a,#0000001a),#fef9f5}
 html[data-mode="product"] .name{position:absolute;left:calc(69.42px * var(--exhibit-scale));top:calc(16px * var(--exhibit-scale));font:600 calc(26.4px * var(--exhibit-scale))/1.37 Manrope,sans-serif}
 html[data-mode="product"] .name>span,html[data-mode="product"] .mode-label,html[data-mode="product"] .switch-object,html[data-mode="product"] .index{display:none}
@@ -54,7 +53,6 @@ html[data-mode="product"] .light-piece-next{display:block;position:absolute;righ
  .light-project{position:relative;left:auto;top:auto;flex:none;width:80vw}.light-project-one{margin-top:55px}.light-project-two{margin-top:-105px}.light-project-three{margin-top:85px}.project-plaque{width:min(290px,78vw);font-size:13.2px;padding:10px 14px}.project-plaque h2{font-size:15.4px}.project-plaque .project-meta{font-size:13.2px}
  .light-playground{position:relative;left:auto;top:auto;flex:none;width:332px;height:362px;transform:scale(.85);transform-origin:left center;margin-right:-30px}
  .light-closing{position:relative;left:auto;top:auto;flex:none;width:82vw;gap:38px}.light-closing h2{font-size:33px;line-height:1.6}.light-closing strong{font-size:39.6px}.light-closing>a{font-size:16.5px}
- html[data-mode="product"] .switch-counter{top:24px;left:24px;padding:8px 12px;font-size:13.2px}
  html[data-mode="product"] footer{height:calc(88px + env(safe-area-inset-bottom));border-top-width:2px}
  html[data-mode="product"] .name{left:18px;top:34px;font-size:14.3px}
  html[data-mode="product"] .mode-switch{width:190px;height:98px;bottom:calc(8px + env(safe-area-inset-bottom))}

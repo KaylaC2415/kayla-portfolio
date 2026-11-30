@@ -5,9 +5,6 @@ const toggle=document.querySelector('.mode-switch');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let stops=[];
 const getStops=()=>root.dataset.mode==='product'?[...document.querySelectorAll('.light-intro,.light-project,.light-playground,.light-closing')]:[...document.querySelectorAll('.dark-intro,.dark-project,.dark-playground,.dark-closing')];
-let switchTotal=0;
-try{switchTotal=Number(sessionStorage.getItem('kayla-switch-total'))||0}catch{}
-document.querySelector('#switch-total').textContent=switchTotal;
 function resizeExhibition(){root.style.setProperty('--exhibit-scale',String(innerHeight/982));const contentWidth = Math.max(1, innerWidth - 40);
  root.style.setProperty('--product-intro-zoom', String(contentWidth / 426));
  root.style.setProperty('--games-intro-zoom', String(contentWidth / 383));
@@ -50,7 +47,7 @@ function setMode(mode,writeURL=true,transition=false){
  if(root.dataset.mode!==previousMode)gallery.dispatchEvent(new Event('gallery-mode-change'));
 }
 reduced.addEventListener('change',()=>{if(reduced.matches){cancelModeReturn();gallery.getAnimations().forEach(animation=>animation.cancel());}});
-toggle.addEventListener('click',()=>{switchTotal++;document.querySelector('#switch-total').textContent=switchTotal;try{sessionStorage.setItem('kayla-switch-total',String(switchTotal))}catch{}playSwitchClick();setMode(root.dataset.mode==='games'?'product':'games',true,true)});
+toggle.addEventListener('click',()=>{playSwitchClick();setMode(root.dataset.mode==='games'?'product':'games',true,true)});
 addEventListener('popstate',()=>setMode(new URLSearchParams(location.search).get('mode'),false));
 function scrollToPiece(piece, left, behavior) {
  if (mobileGallery.matches) {
@@ -106,9 +103,6 @@ requestAnimationFrame(restoreGalleryEntry);
 document.fonts.ready.then(()=>requestAnimationFrame(restoreGalleryEntry));
 addEventListener('pageshow',event=>{if(event.persisted)requestAnimationFrame(restoreGalleryEntry)});
 
-// Brief feedback after an intentional mode switch; rapid clicks restart the motion.
-const switchCounter=document.querySelector('.switch-counter');
-toggle.addEventListener('click',()=>{switchCounter.getAnimations().forEach(animation=>animation.cancel());switchCounter.animate(reduced.matches?[{opacity:0},{opacity:1,offset:.12},{opacity:1,offset:.82},{opacity:0}]:[{opacity:0,transform:'translateY(20px)'},{opacity:1,transform:'translateY(0)',offset:.12},{opacity:1,transform:'translateY(0)',offset:.82},{opacity:0,transform:'translateY(-20px)'}],{duration:2400,easing:'ease-out'});});
 const aboutDialog=document.querySelector('#about-dialog');
 document.querySelector('.about-me-button').addEventListener('click',()=>{rememberGalleryEntry();const url=new URL('about.html',location.href);url.searchParams.set('from',root.dataset.mode);url.searchParams.set('return',galleryEntryId);location.href=url.href});
 document.querySelector('.about-close').addEventListener('click',()=>aboutDialog.close());

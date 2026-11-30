@@ -10,8 +10,14 @@
     if (!element || reduced.matches || element.closest('a:focus-within, button:focus-within') || element.matches(':focus-within')) return;
     if (!element.getClientRects().length) return;
 
+    // Keep layout offsets such as the Playground link's horizontal placement.
+    const [x = '0px', y = '0px', z = '0px'] = getComputedStyle(element).translate
+      .replace(/^none$/, '').split(' ').filter(Boolean);
     const animation = element.animate(
-      [{ opacity: .12, translate: '0 40px' }, { opacity: 1, translate: '0 0' }],
+      [
+        { opacity: .12, translate: `${x} calc(${y} + 40px) ${z}` },
+        { opacity: 1, translate: `${x} ${y} ${z}` },
+      ],
       { duration: 500, delay, easing, fill: 'backwards' }
     );
     active.set(element, animation);
@@ -46,14 +52,13 @@
 
   function sequence(container, selectors, interval = 65) {
     if (!container) return;
-    const beats = selectors.map(selector => container.querySelector(selector)).filter(Boolean);
+    const beats = selectors ? selectors.map(selector => container.querySelector(selector)).filter(Boolean) : [container];
     sequences.set(container, { beats, interval });
     observer.observe(container);
   }
 
   const gallery = document.querySelector('#gallery');
   if (gallery) {
-    enter(document.querySelector('.header-name'), 0);
     const productIntro = gallery.querySelector('.light-intro');
     const gamesIntro = gallery.querySelector('.dark-intro');
     function queueIntro() {
@@ -76,6 +81,11 @@
     }
     queueIntro();
     gallery.addEventListener('gallery-mode-change', queueIntro);
+    sequence(gallery.querySelector('.light-playground'), ['.playground-ticket']);
+    sequence(gallery.querySelector('.dark-playground'));
+    gallery.querySelectorAll('.light-closing, .dark-closing').forEach(closing => {
+      sequence(closing, ['.dark-thanks, h2', 'a']);
+    });
     gallery.querySelectorAll('.light-project, .dark-project').forEach(project => {
       sequence(project, ['.project-cover-link img', '.project-plaque > div, .dark-caption-top', '.project-plaque > p, .dark-description']);
     });
@@ -83,7 +93,6 @@
 
   const exhibit = document.querySelector('#playground-exhibit');
   if (exhibit) {
-    enter(document.querySelector('.play-header'), 0);
     exhibit.querySelectorAll('.play-work').forEach(work => {
       sequence(work, ['.work-frame', '.work-caption h3', '.work-caption p']);
     });
