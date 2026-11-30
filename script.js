@@ -32,6 +32,7 @@ function setMode(mode,writeURL=true,transition=false){
  headerBar.classList.remove('is-hidden');
  lastHeaderScrollTop = 0;
  cancelModeReturn();const previousLeft=gallery.scrollLeft;
+ const previousMode=root.dataset.mode;
  const game=mode==='games';root.dataset.mode=game?'games':'product';
  document.querySelector('#mode-name').textContent=game?'Game & Interaction':'Product Design';
  toggle.setAttribute('aria-checked',String(game));
@@ -43,9 +44,10 @@ function setMode(mode,writeURL=true,transition=false){
  if(writeURL){const url=new URL(location.href);url.searchParams.set('mode',root.dataset.mode);history.pushState({},'',url)}
  gallery.scrollTo({top:0,left:transition?Math.min(previousLeft,gallery.scrollWidth-gallery.clientWidth):0,behavior:'instant'});updateIndex();
  if(transition&&!reduced.matches&&!mobileGallery.matches){
-  gallery.animate([{opacity:.35},{opacity:1}],{duration:580,easing:'cubic-bezier(.44, 0, .56, 1)'});
+  gallery.animate([{opacity:.35},{opacity:1}],{duration:500,easing:'cubic-bezier(.44, 0, .56, 1)'});
   if(gallery.scrollLeft>0)transitionTimer=setTimeout(()=>{const from=gallery.scrollLeft,start=performance.now();const duration=Math.min(1500,Math.max(700,from*.4));function frame(now){const t=Math.min(1,(now-start)/duration);const ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;gallery.scrollLeft=from*(1-ease);if(t<1)returnFrame=requestAnimationFrame(frame)}returnFrame=requestAnimationFrame(frame)},220);
  }else if(transition)gallery.scrollTo({left:0,behavior:'instant'});
+ if(root.dataset.mode!==previousMode)gallery.dispatchEvent(new Event('gallery-mode-change'));
 }
 reduced.addEventListener('change',()=>{if(reduced.matches){cancelModeReturn();gallery.getAnimations().forEach(animation=>animation.cancel());}});
 toggle.addEventListener('click',()=>{switchTotal++;document.querySelector('#switch-total').textContent=switchTotal;try{sessionStorage.setItem('kayla-switch-total',String(switchTotal))}catch{}playSwitchClick();setMode(root.dataset.mode==='games'?'product':'games',true,true)});

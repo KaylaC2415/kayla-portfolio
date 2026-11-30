@@ -143,11 +143,11 @@ body:has(.case-lightbox[open]){overflow:hidden}
 
 @media (prefers-reduced-motion: no-preference) {
   #case-main {
-    animation: case-study-enter 800ms cubic-bezier(.44, 0, .56, 1);
+    animation: case-study-enter 500ms cubic-bezier(.44, 0, .56, 1);
   }
 
   @keyframes case-study-enter {
-    from { opacity: .18; translate: 0 50px; }
+    from { opacity: .18; translate: 0 40px; }
     to { opacity: 1; translate: 0 0; }
   }
 }

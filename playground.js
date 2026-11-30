@@ -231,8 +231,8 @@ function viewerOffset() {
 function animateViewerOpen() {
  if(reduced.matches||!viewer.animate)return;
  viewerMotion=viewer.animate(
-  [{opacity:0,translate:viewerOffset()},{opacity:1,translate:'0 0'}],
-  {duration:720,easing:viewerEasing}
+  [{opacity:0,translate:'0 40px'},{opacity:1,translate:'0 0'}],
+  {duration:500,easing:viewerEasing}
  );
 }
 function closeProjectViewer() {

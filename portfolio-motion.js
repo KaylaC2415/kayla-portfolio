@@ -6,13 +6,13 @@
   const active = new Map();
   const sequences = new Map();
 
-  function enter(element, delay, distance, duration) {
+  function enter(element, delay) {
     if (!element || reduced.matches || element.closest('a:focus-within, button:focus-within') || element.matches(':focus-within')) return;
     if (!element.getClientRects().length) return;
 
     const animation = element.animate(
-      [{ opacity: .12, translate: '0 ' + distance + 'px' }, { opacity: 1, translate: '0 0' }],
-      { duration, delay, easing, fill: 'backwards' }
+      [{ opacity: .12, translate: '0 40px' }, { opacity: 1, translate: '0 0' }],
+      { duration: 500, delay, easing, fill: 'backwards' }
     );
     active.set(element, animation);
     const clear = () => {
@@ -33,33 +33,49 @@
   const observer = new IntersectionObserver(entries => {
     let stagger = 0;
     for (const entry of entries) {
-      if (!entry.isIntersecting) continue;
+      if (!entry.isIntersecting || !sequences.has(entry.target)) continue;
       observer.unobserve(entry.target);
-      const { beats, distance, duration, interval } = sequences.get(entry.target);
+      const { beats, interval } = sequences.get(entry.target);
       sequences.delete(entry.target);
       beats.filter(beat => beat.getClientRects().length).forEach((beat, index) => {
-        enter(beat, stagger + index * interval, distance, duration);
+        enter(beat, stagger + index * interval);
       });
       stagger = Math.min(stagger + 35, 70);
     }
   }, { threshold: .12 });
 
-  function sequence(container, selectors, distance = 32, duration = 650, interval = 65) {
+  function sequence(container, selectors, interval = 65) {
     if (!container) return;
     const beats = selectors.map(selector => container.querySelector(selector)).filter(Boolean);
-    sequences.set(container, { beats, distance, duration, interval });
+    sequences.set(container, { beats, interval });
     observer.observe(container);
   }
 
   const gallery = document.querySelector('#gallery');
   if (gallery) {
-    enter(document.querySelector('.header-name'), 0, 22, 550);
-    sequence(gallery.querySelector('.light-intro'), ['h1', '.opening-copy p'], 50, 800, 85);
-    sequence(gallery.querySelector('.dark-intro'), [
-      '.dark-welcome', '.intro-star', '.intro-desktop-lightning', '.intro-mobile-lightning',
-      '.dark-interactive', '.dark-game', '.dark-world-label', '.intro-chevrons',
-      '.intro-exclamation', '.dark-manifesto',
-    ], 50, 800, 34);
+    enter(document.querySelector('.header-name'), 0);
+    const productIntro = gallery.querySelector('.light-intro');
+    const gamesIntro = gallery.querySelector('.dark-intro');
+    function queueIntro() {
+      for (const intro of [productIntro, gamesIntro]) {
+        observer.unobserve(intro);
+        sequences.delete(intro);
+        for (const [element, animation] of active) {
+          if (intro.contains(element)) animation.cancel();
+        }
+      }
+      if (document.documentElement.dataset.mode === 'games') {
+        sequence(gamesIntro, [
+          '.dark-welcome', '.intro-star', '.intro-desktop-lightning', '.intro-mobile-lightning',
+          '.dark-interactive', '.dark-game', '.dark-world-label', '.intro-chevrons',
+          '.intro-exclamation', '.dark-manifesto',
+        ], 34);
+      } else {
+        sequence(productIntro, ['h1', '.opening-copy p'], 85);
+      }
+    }
+    queueIntro();
+    gallery.addEventListener('gallery-mode-change', queueIntro);
     gallery.querySelectorAll('.light-project, .dark-project').forEach(project => {
       sequence(project, ['.project-cover-link img', '.project-plaque > div, .dark-caption-top', '.project-plaque > p, .dark-description']);
     });
@@ -67,16 +83,16 @@
 
   const exhibit = document.querySelector('#playground-exhibit');
   if (exhibit) {
-    enter(document.querySelector('.play-header'), 0, 24, 620);
+    enter(document.querySelector('.play-header'), 0);
     exhibit.querySelectorAll('.play-work').forEach(work => {
-      sequence(work, ['.work-frame', '.work-caption h3', '.work-caption p'], 38, 700);
+      sequence(work, ['.work-frame', '.work-caption h3', '.work-caption p']);
     });
   }
 
   const about = document.querySelector('#about-main');
   if (about) {
-    sequence(about.querySelector('.intro-copy'), ['h1', '.name-note', '.intro-deck', '.intro-summary', '.contact-links'], 50, 800, 65);
-    sequence(about.querySelector('.portrait-composition'), ['.portrait', '.chita'], 44, 800, 90);
+    sequence(about.querySelector('.intro-copy'), ['h1', '.name-note', '.intro-deck', '.intro-summary', '.contact-links'], 65);
+    sequence(about.querySelector('.portrait-composition'), ['.portrait', '.chita'], 90);
     about.querySelectorAll('.background-section, .skills-section, .elsewhere, .off-screen, .about-footer').forEach(section => {
       sequence(section, ['.section-label, h2, p', '.background-copy, .skills-content, .appearances, h2 + p, .about-footer-email']);
     });
