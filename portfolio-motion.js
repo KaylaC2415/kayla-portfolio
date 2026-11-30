@@ -2,7 +2,7 @@
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   if (!window.IntersectionObserver || !Element.prototype.animate) return;
 
-  const easing = 'cubic-bezier(.22, 1, .36, 1)';
+  const easing = 'cubic-bezier(.44, 0, .56, 1)';
   const active = new Map();
   const sequences = new Map();
 
@@ -44,7 +44,7 @@
     }
   }, { threshold: .12 });
 
-  function sequence(container, selectors, distance = 10, duration = 320, interval = 55) {
+  function sequence(container, selectors, distance = 32, duration = 650, interval = 65) {
     if (!container) return;
     const beats = selectors.map(selector => container.querySelector(selector)).filter(Boolean);
     sequences.set(container, { beats, distance, duration, interval });
@@ -53,13 +53,13 @@
 
   const gallery = document.querySelector('#gallery');
   if (gallery) {
-    enter(document.querySelector('.header-name'), 0, 10, 320);
-    sequence(gallery.querySelector('.light-intro'), ['h1', '.opening-copy p', '.scroll-sign'], 15, 390, 70);
+    enter(document.querySelector('.header-name'), 0, 22, 550);
+    sequence(gallery.querySelector('.light-intro'), ['h1', '.opening-copy p'], 50, 800, 85);
     sequence(gallery.querySelector('.dark-intro'), [
       '.dark-welcome', '.intro-star', '.intro-desktop-lightning', '.intro-mobile-lightning',
       '.dark-interactive', '.dark-game', '.dark-world-label', '.intro-chevrons',
       '.intro-exclamation', '.dark-manifesto',
-    ], 32, 330, 24);
+    ], 50, 800, 34);
     gallery.querySelectorAll('.light-project, .dark-project').forEach(project => {
       sequence(project, ['.project-cover-link img', '.project-plaque > div, .dark-caption-top', '.project-plaque > p, .dark-description']);
     });
@@ -67,16 +67,16 @@
 
   const exhibit = document.querySelector('#playground-exhibit');
   if (exhibit) {
-    enter(document.querySelector('.play-header'), 0, 8, 340);
+    enter(document.querySelector('.play-header'), 0, 24, 620);
     exhibit.querySelectorAll('.play-work').forEach(work => {
-      sequence(work, ['.work-frame', '.work-caption h3', '.work-caption p'], 12, 350);
+      sequence(work, ['.work-frame', '.work-caption h3', '.work-caption p'], 38, 700);
     });
   }
 
   const about = document.querySelector('#about-main');
   if (about) {
-    sequence(about.querySelector('.intro-copy'), ['h1', '.name-note', '.intro-deck', '.intro-summary', '.contact-links'], 13, 360, 54);
-    sequence(about.querySelector('.portrait-composition'), ['.portrait', '.chita'], 16, 430, 85);
+    sequence(about.querySelector('.intro-copy'), ['h1', '.name-note', '.intro-deck', '.intro-summary', '.contact-links'], 50, 800, 65);
+    sequence(about.querySelector('.portrait-composition'), ['.portrait', '.chita'], 44, 800, 90);
     about.querySelectorAll('.background-section, .skills-section, .elsewhere, .off-screen, .about-footer').forEach(section => {
       sequence(section, ['.section-label, h2, p', '.background-copy, .skills-content, .appearances, h2 + p, .about-footer-email']);
     });

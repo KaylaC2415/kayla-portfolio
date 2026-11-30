@@ -43,7 +43,7 @@ function setMode(mode,writeURL=true,transition=false){
  if(writeURL){const url=new URL(location.href);url.searchParams.set('mode',root.dataset.mode);history.pushState({},'',url)}
  gallery.scrollTo({top:0,left:transition?Math.min(previousLeft,gallery.scrollWidth-gallery.clientWidth):0,behavior:'instant'});updateIndex();
  if(transition&&!reduced.matches&&!mobileGallery.matches){
-  gallery.animate([{opacity:.35},{opacity:1}],{duration:240,easing:'ease-out'});
+  gallery.animate([{opacity:.35},{opacity:1}],{duration:580,easing:'cubic-bezier(.44, 0, .56, 1)'});
   if(gallery.scrollLeft>0)transitionTimer=setTimeout(()=>{const from=gallery.scrollLeft,start=performance.now();const duration=Math.min(1500,Math.max(700,from*.4));function frame(now){const t=Math.min(1,(now-start)/duration);const ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;gallery.scrollLeft=from*(1-ease);if(t<1)returnFrame=requestAnimationFrame(frame)}returnFrame=requestAnimationFrame(frame)},220);
  }else if(transition)gallery.scrollTo({left:0,behavior:'instant'});
 }
@@ -60,7 +60,6 @@ function scrollToPiece(piece, left, behavior) {
 }
 function stopLeft(stop){return stop.getBoundingClientRect().left-gallery.getBoundingClientRect().left+gallery.scrollLeft}
 function move(step){cancelModeReturn();const target=Math.max(0,Math.min(stops.length-1,current+step));const inset=innerWidth<=700?24*Math.min(innerWidth/402,innerHeight/874):(root.dataset.mode==='games'?96:98)*innerHeight/982;scrollToPiece(stops[target],Math.max(0,stopLeft(stops[target])-inset),reduced.matches?'instant':'smooth')}
-document.querySelector('.scroll-sign').addEventListener('click',()=>move(1));
 document.querySelector('.light-piece-next').addEventListener('click',()=>move(1));
 
 gallery.addEventListener('pointerdown',cancelModeReturn);
