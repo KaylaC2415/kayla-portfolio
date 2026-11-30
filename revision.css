@@ -371,12 +371,6 @@ html:root #mode-name,html:root .dark-scroll{display:none}
       center / 42px 12px repeat-x;
   }
   .playground-ticket .ticket-holes i { display: none; }
-  .playground-ticket .ticket-caption-loop { left: auto; right: 16px; }
-  .playground-ticket .ticket-caption {
-    left: auto;
-    right: 147px;
-    transform: translateX(50%) rotate(-2.28deg);
-  }
   .dark-decoration { display: none; }
   html[data-mode="games"] .game-spotlight { display: none; }
 
@@ -418,4 +412,19 @@ html:root #mode-name,html:root .dark-scroll{display:none}
 /* A single tile keeps the horizontal and vertical dashes aligned. */
 html[data-mode="product"] .gallery {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'%3E%3Cpath d='M0 .5H60M.5 0V60' stroke='%23000000' stroke-opacity='.055' stroke-dasharray='4 4' fill='none'/%3E%3C/svg%3E");
+}
+
+@media (width > 700px) {
+  .dark-playground { translate: -35px 0; }
+  .light-playground .playground-ticket {
+    left: -20px;
+    width: 368px;
+  }
+}
+
+.playground-ticket .ticket-caption-loop { left: auto; right: 16px; }
+.playground-ticket .ticket-caption {
+  left: auto;
+  right: 147px;
+  transform: translateX(50%) rotate(-2.28deg);
 }

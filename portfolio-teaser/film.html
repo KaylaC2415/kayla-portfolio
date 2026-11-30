@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Two worlds, one designer</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;width:1280px;height:720px;overflow:hidden;background:#fef9f5;font-family:Manrope,Arial,sans-serif}
+.shot,iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.shot{visibility:hidden;overflow:hidden}
+.shot.active{visibility:visible}
+.light{background:#fef9f5;color:#111}
+.dark{background:#05040f;color:#fff}
+.grid{background-image:linear-gradient(#00000009 1px,transparent 1px),linear-gradient(90deg,#00000009 1px,transparent 1px);background-size:44px 44px}
+.copy{position:absolute;left:66px;top:50%;width:337px;z-index:2}
+h1,h2,p{margin:0}
+h2{font-size:49px;line-height:1.04;font-weight:800;letter-spacing:-.05em}
+.copy p{margin-top:18px;font-size:28px;line-height:1.23;font-weight:600;letter-spacing:-.025em}
+#handoff{position:absolute;left:410px;top:85px;width:805px;height:550px;overflow:hidden;background:#e9e8e4}
+#handoff img{width:100%;height:100%;object-fit:cover}
+#handoff-step{position:absolute;left:435px;bottom:105px;z-index:2;padding:9px 15px;background:#e0f248;color:#13150b;font-size:31px;line-height:1.12;font-weight:800;letter-spacing:-.03em}
+#game{background:#05040f}
+#game-portal{position:absolute;inset:0}
+#toggle{position:absolute;left:595px;top:623px;width:90px;height:57px;z-index:2;transform-origin:center}
+#toggle img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#switch-cursor{position:absolute;width:34px;z-index:3}
+#game-title{position:absolute;left:88px;top:112px;color:#fff;line-height:1.03;font-size:48px;font-weight:800;letter-spacing:-.055em}
+#game-title span{display:block;width:max-content;padding:4px 10px;background:#fd73ea;color:#05040f}
+#game-title span+span{background:#e0f248}
+.phones{position:absolute;left:457px;top:38px;width:746px;height:644px;display:grid;place-items:center;background:radial-gradient(ellipse at center,#2b1950 0%,#120a25 47%,#05040f 73%)}
+.phones img{position:absolute;height:93%;width:auto;object-fit:contain}
+.arcade{position:absolute;left:420px;top:77px;width:796px;height:566px;overflow:hidden;background:#101014}
+.arcade img{position:absolute;object-fit:cover;width:100%;height:100%}
+#arcade-photo{object-position:66% 55%;transform-origin:72% 54%}
+.end{display:grid;place-items:center;text-align:center}
+#signature h1{font-size:78px;font-weight:800;line-height:1.06;letter-spacing:-.065em}
+#signature p{font-size:37px;font-weight:700;margin-top:17px;letter-spacing:-.038em}
+#signature img{display:block;width:83px;margin:41px auto 0}
+</style>
+<section id="opening" class="shot light">
+  <iframe id="home" title="Product Design gallery" src="../index.html"></iframe>
+</section>
+<section id="product" class="shot light grid">
+  <div class="copy"><h2>Event Content<br>Workspace</h2><p>From submission to handoff</p></div>
+  <div id="handoff"><img alt="Original Event Content Workspace demo"></div>
+  <p id="handoff-step"></p>
+</section>
+<section id="mode" class="shot light">
+  <iframe id="switch-home" title="Product Design gallery" src="../index.html"></iframe>
+  <div id="game-portal">
+    <iframe id="game" title="Game and Interaction gallery" src="../index.html?mode=games"></iframe>
+    <div id="game-title"><span>Interactive</span><span>&amp; Game Design</span></div>
+  </div>
+  <div id="toggle">
+    <img id="blue-toggle" alt="" src="../assets/figma-revision/imgSwitch.svg">
+    <img id="green-toggle" alt="" src="../assets/figma-revision/switch-green.svg">
+  </div>
+  <img id="switch-cursor" alt="" src="../assets/cursors/ice.svg">
+</section>
+<section id="tcg" class="shot dark">
+  <div class="copy"><h2>Five Mics<br>Mobile TCG</h2><p>Mobile game UI</p></div>
+  <div class="phones">
+    <img id="lobby" alt="Battle lobby" src="../assets/five-mics-mobile/ZOvSeujYzrIXS4zmhOByav2XfZY.png">
+    <img id="battle" alt="Battle interface" src="../assets/five-mics-mobile/QyFhCYZE6pj8XvpRW9cFtzOxlVc.png">
+  </div>
+</section>
+<section id="arcade" class="shot dark">
+  <div class="copy"><h2>Light It Out</h2><p>Flashlight-controlled arcade</p></div>
+  <div class="arcade">
+    <img id="arcade-photo" alt="MAGFest footage of players controlling the arcade maze with a flashlight">
+  </div>
+</section>
+<section id="end" class="shot light grid end">
+  <div id="signature">
+    <h1>Yi-Hsing (Kayla) Chen</h1>
+    <p>kaylac2415.github.io/kayla-portfolio/</p>
+    <img alt="" src="../assets/figma-revision/imgSwitch.svg">
+  </div>
+</section>
+<script type="module">
+const byId = id => document.getElementById(id);
+const shots = ['opening','product','mode','tcg','arcade','end'].map(byId);
+const starts = [0,3.5,8,11,15,19.5,23];
+const clamp = value => Math.max(0, Math.min(1,value));
+function ease(value) {
+  const progress = clamp(value);
+  if (progress === 1) return 1;
+  const position = 1 - (1 + 8 * progress) * Math.exp(-8 * progress);
+  return position / (1 - 9 * Math.exp(-8));
+}
+const move = (time, start, duration) => ease((time - start) / duration);
+const fade = (element, opacity) => { element.style.opacity = opacity; };
+const transform = (element, value) => { element.style.transform = value; };
+const home = byId('home');
+const switchHome = byId('switch-home');
+const game = byId('game');
+const gamePortal = byId('game-portal');
+const gameTitle = byId('game-title');
+const switchArt = byId('toggle');
+const cursor = byId('switch-cursor');
+const handoffStep = byId('handoff-step');
+const handoff = document.querySelector('#handoff img');
+const lobby = byId('lobby');
+const battle = byId('battle');
+const arcadePhoto = byId('arcade-photo');
+const signature = byId('signature');
+const galleries = new Map();
+
+await Promise.all([home,switchHome,game].map(async frame => {
+  if (frame.contentDocument?.readyState !== 'complete') {
+    await new Promise(resolve => frame.addEventListener('load',resolve,{once:true}));
+  }
+  const site = frame.contentDocument;
+  const gallery = site.querySelector('.gallery');
+  await Promise.all([...site.images].filter(img => img.loading !== 'lazy').map(img => img.decode().catch(()=>{})));
+  await site.fonts.ready;
+  const style = site.createElement('style');
+  style.textContent = '*,*::before,*::after {animation:none!important;transition:none!important}';
+  site.head.append(style);
+  galleries.set(frame,gallery);
+  if (frame !== home) {
+    for (const art of site.querySelectorAll('.figma-switch,.dark-figma-switch')) art.style.opacity = '0';
+  }
+  if (frame === game) site.querySelector('.dark-intro').style.visibility = 'hidden';
+}));
+await document.fonts.ready;
+await Promise.all([...document.querySelectorAll('img')].filter(img => img.src).map(img => img.decode()));
+
+function scroll(frame, offset) {
+  galleries.get(frame).scrollTo({left: offset, behavior:'instant'});
+}
+
+window.renderFrame = async (time, sourceFrame, arcadeFrame) => {
+  const index = starts.findIndex((start,i) => time >= start && time < starts[i + 1]);
+  const shot = shots[index];
+  const t = time - starts[index];
+  const remaining = starts[index + 1] - time;
+  shots.forEach(current => current.classList.toggle('active',current === shot));
+  const copy = shot.querySelector('.copy');
+  if (copy) {
+    const enter = move(t,0,.46);
+    const exit = move(remaining,0,.24);
+    fade(copy,(.14 + .86 * enter) * (.22 + .78 * exit));
+    transform(copy,'translate(' + (-18 * (1 - enter)) + 'px, -50%)');
+  }
+
+  if (index === 0) {
+    const pan = move(t,1.24,1.37);
+    const push = move(t,2.22,1.56);
+    const card = home.contentDocument.querySelector('.light-project-two .project-cover');
+    const layout = card.getBoundingClientRect();
+    const absoluteLeft = layout.left + galleries.get(home).scrollLeft;
+    const width = layout.width;
+    scroll(home,(absoluteLeft + width / 2 - 640) * pan);
+    home.style.transformOrigin = '50% 29%';
+    transform(home,'scale(' + (1 + .82 * push) + ')');
+  } else if (index === 1) {
+    handoff.src = './.render/handoff/' + String(sourceFrame).padStart(4,'0') + '.jpg';
+    await handoff.decode();
+    const settle = move(t,0,.54);
+    const focus = move(t,1.55,1.68);
+    const summary = sourceFrame >= 148;
+    handoffStep.textContent = summary ? 'Designer Handoff Summary' : 'Prepare for Design';
+    fade(handoffStep,move(t,.73,.37));
+    const media = byId('handoff');
+    transform(media,'translateX(' + 34 * (1 - settle) + 'px)');
+    handoff.style.transformOrigin = '52% 49%';
+    transform(handoff,'scale(' + (1 + .50 * focus) + ')');
+  } else if (index === 2) {
+    scroll(switchHome,0);
+    scroll(game,355 * move(t,2.38,.62));
+    const approach = move(t,0,.72);
+    const flip = move(t,.68,.67);
+    const reveal = move(t,.78,1.03);
+    const close = move(t,2.45,.55);
+    gamePortal.style.clipPath = 'circle(' + (1500 * reveal) + 'px at 640px 652px)';
+    const angle = 180 * flip;
+    const facingGame = angle >= 90;
+    fade(byId('blue-toggle'),facingGame ? 0 : 1);
+    fade(byId('green-toggle'),facingGame ? 1 : 0);
+    transform(switchArt,'perspective(600px) rotateY(' + (facingGame ? angle - 180 : angle) + 'deg) scale(' + (1 + .23 * approach - .23 * move(t,1.13,.55)) + ')');
+    cursor.style.left = 644 + 100 * (1 - approach) + 'px';
+    cursor.style.top = 645 - 60 * (1 - approach) + 16 * move(t,1.06,.45) + 'px';
+    fade(cursor,move(t,0,.24) * (1 - move(t,1.21,.32)));
+    fade(gameTitle,move(t,1.02,.57) * (1 - close));
+    transform(gameTitle,'translateX(' + -28 * (1 - move(t,1.03,.57)) + 'px)');
+  } else if (index === 3) {
+    const intro = move(t,0,.54);
+    const showBattle = t >= 1.85;
+    const focus = move(t,2.17,1.58);
+    fade(lobby,showBattle ? 0 : intro);
+    fade(battle,showBattle ? 1 : 0);
+    transform(lobby,'translateX(' + 29 * (1 - intro) + 'px)');
+    transform(battle,'scale(' + (1.02 + .21 * focus) + ')');
+  } else if (index === 4) {
+    arcadePhoto.src = './.render/arcade/' + String(arcadeFrame).padStart(4,'0') + '.jpg';
+    await arcadePhoto.decode();
+    const focus = move(t,1.58,1.56);
+    transform(arcadePhoto,'scale(' + (1.03 + .17 * focus) + ')');
+  } else {
+    const enter = move(t - .015,0,.43);
+    fade(signature,enter);
+    transform(signature,'translateY(' + 14 * (1 - enter) + 'px)');
+  }
+}
+window.filmReady = true;
+</script>
+</html>

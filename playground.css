@@ -284,3 +284,14 @@
     scroll-snap-align: start;
   }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  #project-viewer[open]::backdrop {
+    animation: viewer-backdrop-in 300ms cubic-bezier(.22, 1, .36, 1) both;
+  }
+  #project-viewer.viewer-closing::backdrop {
+    animation: viewer-backdrop-out 180ms ease-in both;
+  }
+  @keyframes viewer-backdrop-in { from { opacity: 0; } }
+  @keyframes viewer-backdrop-out { to { opacity: 0; } }
+}

@@ -196,7 +196,46 @@ function showSlide(index){
  if(isVideo){viewerVideo.src=slide.src;viewerVideo.load();if(!reduced.matches)viewerVideo.play().catch(()=>{});}
  else {viewerImage.alt=slide.alt||viewedProject.title;viewerImage.removeAttribute('width');viewerImage.removeAttribute('height');viewerImage.onload=()=>{if(viewedProject.animated){viewerStill.width=viewerImage.naturalWidth;viewerStill.height=viewerImage.naturalHeight;viewerStill.getContext('2d').drawImage(viewerImage,0,0)}};viewerImage.src=slide.src;setAnimation(false);}
 }
-function openProject(index){viewedProject=projects[index];viewer.dataset.category=viewedProject.category;viewer.style.setProperty('--viewer-accent',{'ui-ux':'#f9c8de',visuals:'#ff7d65',games:'#f5f2d3',motions:'#fae592'}[viewedProject.category]);const site=document.querySelector('#viewer-site');site.hidden=!viewedProject.url;if(viewedProject.url){site.href=viewedProject.url;site.firstChild.textContent=viewedProject.category==='games'?'Play game ':'View site ';}document.querySelector('#viewer-title').textContent=viewedProject.title;document.querySelector('#viewer-meta').textContent=viewedProject.meta;document.querySelector('#viewer-description').textContent=viewedProject.description||'';configureFilmstrip();viewer.showModal();showSlide(0);}
+let viewerMotion;
+let closingViewer = false;
+const viewerEasing = 'cubic-bezier(.22, 1, .36, 1)';
+function viewerOffset() {
+ return mobilePlayground.matches ? '0 24px' : '0 12px';
+}
+function animateViewerOpen() {
+ if(reduced.matches||!viewer.animate)return;
+ viewerMotion=viewer.animate(
+  [{opacity:0,translate:viewerOffset()},{opacity:1,translate:'0 0'}],
+  {duration:300,easing:viewerEasing}
+ );
+}
+function closeProjectViewer() {
+ if(!viewer.open||closingViewer)return;
+ if(reduced.matches||!viewer.animate){viewer.close();return;}
+ closingViewer=true;
+ const style=getComputedStyle(viewer);
+ const from={opacity:style.opacity,translate:style.translate};
+ viewerMotion?.cancel();
+ viewer.classList.add('viewer-closing');
+ viewerMotion=viewer.animate([from,{opacity:0,translate:viewerOffset()}],
+  {duration:180,easing:'ease-in',fill:'forwards'});
+ viewerMotion.finished.then(()=>viewer.close(),()=>{});
+}
+viewer.addEventListener('cancel',event=>{
+ event.preventDefault();
+ closeProjectViewer();
+});
+viewer.addEventListener('close',()=>{
+ viewerMotion?.cancel();
+ viewer.classList.remove('viewer-closing');
+ closingViewer=false;
+});
+reduced.addEventListener('change',()=>{
+ if(!reduced.matches)return;
+ if(closingViewer)viewer.close();
+ else viewerMotion?.cancel();
+});
+function openProject(index){viewedProject=projects[index];viewer.dataset.category=viewedProject.category;viewer.style.setProperty('--viewer-accent',{'ui-ux':'#f9c8de',visuals:'#ff7d65',games:'#f5f2d3',motions:'#fae592'}[viewedProject.category]);const site=document.querySelector('#viewer-site');site.hidden=!viewedProject.url;if(viewedProject.url){site.href=viewedProject.url;site.firstChild.textContent=viewedProject.category==='games'?'Play game ':'View site ';}document.querySelector('#viewer-title').textContent=viewedProject.title;document.querySelector('#viewer-meta').textContent=viewedProject.meta;document.querySelector('#viewer-description').textContent=viewedProject.description||'';configureFilmstrip();viewer.showModal();showSlide(0);animateViewerOpen();}
 document.querySelector('#viewer-prev').addEventListener('click',()=>showSlide(slideIndex-1));
 document.querySelector('#viewer-next').addEventListener('click',()=>showSlide(slideIndex+1));
 viewer.addEventListener('keydown',event=>{if(event.target.tagName==='VIDEO')return;if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();showSlide(slideIndex+(event.key==='ArrowRight'?1:-1))}});
@@ -207,7 +246,7 @@ reduced.addEventListener('change',()=>{if(reduced.matches){pauseStripVideos();if
 viewer.addEventListener('close',()=>setAnimation(false));
 const visitor=document.querySelector('#visitor-dialog');document.querySelector('.visitor-button').addEventListener('click',()=>visitor.showModal());document.querySelector('.visitor-back').addEventListener('click',()=>visitor.close());
 document.querySelectorAll('.dialog-close').forEach(button=>button.addEventListener('click',()=>button.closest('dialog').close()));
-document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)dialog.close()}));
+document.querySelectorAll('dialog').forEach(dialog=>dialog.addEventListener('click',event=>{if(event.target!==dialog)return;const rect=dialog.getBoundingClientRect();if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom){if(dialog===viewer)closeProjectViewer();else dialog.close()}}));
 
 const aboutPanel=document.querySelector('#about-dialog');
 document.querySelector('.about-me-button').addEventListener('click',()=>{const url=new URL('about.html',location.href);const params=new URLSearchParams(location.search);url.searchParams.set('from',params.get('from')||'product');if(params.get('return'))url.searchParams.set('return',params.get('return'));url.searchParams.set('origin','playground');url.searchParams.set('category',activeCategory||'ui-ux');location.href=url.href});

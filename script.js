@@ -44,9 +44,10 @@ function setMode(mode,writeURL=true,transition=false){
  gallery.scrollTo({top:0,left:transition?Math.min(previousLeft,gallery.scrollWidth-gallery.clientWidth):0,behavior:'instant'});updateIndex();
  if(transition&&!reduced.matches&&!mobileGallery.matches){
   gallery.animate([{opacity:.35},{opacity:1}],{duration:240,easing:'ease-out'});
-  transitionTimer=setTimeout(()=>{const from=gallery.scrollLeft,start=performance.now();const duration=Math.min(1500,Math.max(700,from*.4));function frame(now){const t=Math.min(1,(now-start)/duration);const ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;gallery.scrollLeft=from*(1-ease);if(t<1)returnFrame=requestAnimationFrame(frame)}returnFrame=requestAnimationFrame(frame)},220);
+  if(gallery.scrollLeft>0)transitionTimer=setTimeout(()=>{const from=gallery.scrollLeft,start=performance.now();const duration=Math.min(1500,Math.max(700,from*.4));function frame(now){const t=Math.min(1,(now-start)/duration);const ease=t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;gallery.scrollLeft=from*(1-ease);if(t<1)returnFrame=requestAnimationFrame(frame)}returnFrame=requestAnimationFrame(frame)},220);
  }else if(transition)gallery.scrollTo({left:0,behavior:'instant'});
 }
+reduced.addEventListener('change',()=>{if(reduced.matches){cancelModeReturn();gallery.getAnimations().forEach(animation=>animation.cancel());}});
 toggle.addEventListener('click',()=>{switchTotal++;document.querySelector('#switch-total').textContent=switchTotal;try{sessionStorage.setItem('kayla-switch-total',String(switchTotal))}catch{}playSwitchClick();setMode(root.dataset.mode==='games'?'product':'games',true,true)});
 addEventListener('popstate',()=>setMode(new URLSearchParams(location.search).get('mode'),false));
 function scrollToPiece(piece, left, behavior) {
@@ -58,12 +59,13 @@ function scrollToPiece(piece, left, behavior) {
  }
 }
 function stopLeft(stop){return stop.getBoundingClientRect().left-gallery.getBoundingClientRect().left+gallery.scrollLeft}
-function move(step){const target=Math.max(0,Math.min(stops.length-1,current+step));const inset=innerWidth<=700?24*Math.min(innerWidth/402,innerHeight/874):(root.dataset.mode==='games'?96:98)*innerHeight/982;scrollToPiece(stops[target],Math.max(0,stopLeft(stops[target])-inset),reduced.matches?'instant':'smooth')}
+function move(step){cancelModeReturn();const target=Math.max(0,Math.min(stops.length-1,current+step));const inset=innerWidth<=700?24*Math.min(innerWidth/402,innerHeight/874):(root.dataset.mode==='games'?96:98)*innerHeight/982;scrollToPiece(stops[target],Math.max(0,stopLeft(stops[target])-inset),reduced.matches?'instant':'smooth')}
 document.querySelector('.scroll-sign').addEventListener('click',()=>move(1));
 document.querySelector('.light-piece-next').addEventListener('click',()=>move(1));
 
-gallery.addEventListener('wheel',e=>{if(mobileGallery.matches||e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?gallery.clientWidth:1);if(delta){e.preventDefault();gallery.scrollLeft+=delta}},{passive:false});
-gallery.addEventListener('keydown',e=>{if(e.target!==gallery||mobileGallery.matches)return;if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}if(e.key==='Home'){e.preventDefault();gallery.scrollTo({left:0})}if(e.key==='End'){e.preventDefault();gallery.scrollTo({left:gallery.scrollWidth})}});
+gallery.addEventListener('pointerdown',cancelModeReturn);
+gallery.addEventListener('wheel',e=>{if(!e.ctrlKey)cancelModeReturn();if(mobileGallery.matches||e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?gallery.clientWidth:1);if(delta){e.preventDefault();gallery.scrollLeft+=delta}},{passive:false});
+gallery.addEventListener('keydown',e=>{if(e.target!==gallery||mobileGallery.matches)return;cancelModeReturn();if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}if(e.key==='Home'){e.preventDefault();gallery.scrollTo({left:0})}if(e.key==='End'){e.preventDefault();gallery.scrollTo({left:gallery.scrollWidth})}});
 function updateIndex(){if(mobileGallery.matches){const threshold=gallery.getBoundingClientRect().top+gallery.clientHeight*.4;current=0;stops.forEach((stop,i)=>{if(stop.getBoundingClientRect().top<=threshold)current=i});return}const point=gallery.scrollLeft+gallery.clientWidth*.4;let nearest=0;let distance=Infinity;stops.forEach((stop,i)=>{const d=Math.abs(stopLeft(stop)+stop.getBoundingClientRect().width/2-point);if(d<distance){nearest=i;distance=d}});if(gallery.scrollLeft<20)nearest=0;if(gallery.scrollLeft>=gallery.scrollWidth-gallery.clientWidth-5)nearest=stops.length-1;current=nearest;document.querySelector('#light-piece-index').textContent=`${String(Math.max(1,Math.min(root.dataset.mode==='games'?4:3,current))).padStart(2,'0')} / ${root.dataset.mode==='games'?'04':'03'}`;document.querySelector('#piece-index').textContent=`Piece ${String(current+1).padStart(2,'0')} / 05`;document.querySelector('#prev').disabled=current===0;document.querySelector('#next').disabled=current===stops.length-1}
 let queued=false;gallery.addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(()=>{updateIndex();updateHeaderVisibility();queued=false})}},{passive:true});addEventListener('resize',()=>{resizeExhibition();updateIndex()});
 setMode(new URLSearchParams(location.search).get('mode'),false);

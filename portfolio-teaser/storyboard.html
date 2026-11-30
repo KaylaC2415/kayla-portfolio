@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two worlds, one designer — storyboard</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:18px 24px;background:#e9e6df;color:#20201e;font:600 15px Manrope,sans-serif}
+h1{margin:0 0 12px;font-size:23px}
+main{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+figure{margin:0;min-width:0}
+figcaption{padding:5px 0}
+.frame{position:relative;overflow:hidden;aspect-ratio:16/9;background:#fef9f5;container-type:inline-size}
+.site{display:block;width:100%;height:100%;object-fit:cover}
+.panel{display:grid;grid-template-columns:34% 66%;align-items:center;padding:5%;color:#111}
+.panel h2,.end h2{font-size:5.5cqw;line-height:1.1;margin:0 0 .45em;font-weight:800}
+.panel p,.end p{font-size:3.2cqw;line-height:1.4;margin:0}
+.dark{background:#05040f;color:white}
+.handoff{width:100%;height:100%;max-height:47cqw;object-fit:cover;object-position:82% 52%}
+.phones{display:flex;height:46cqw;gap:7%;align-items:center;justify-content:center}
+.phones img{height:100%;max-width:46%;object-fit:contain}
+.arcade{position:relative;height:45cqw;overflow:hidden}
+.arcade img{position:absolute;width:165%;max-width:none;left:-46%;top:-11%}
+.end{display:grid;place-content:center;text-align:center;background-color:#fef9f5;background-image:linear-gradient(#00000009 1px,transparent 1px),linear-gradient(90deg,#00000009 1px,transparent 1px);background-size:4cqw 4cqw}
+.end img{position:absolute;width:9%;bottom:6%;left:45.5%}
+@media(max-width:780px){main{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<h1>Two worlds, one designer · 23 sec</h1>
+<main>
+<figure><div class="frame"><img class="site" src="stills/product-home.jpg" alt="Product Design gallery and its horizontal project list"></div><figcaption>00.0–03.5 · Product Design gallery</figcaption></figure>
+<figure><div class="frame panel"><div><h2>Event Content Workspace</h2><p>From submission to handoff</p></div><img class="handoff" src="stills/handoff.jpg" alt="Send to Designer dialog"></div><figcaption>03.5–08.0 · Designer handoff</figcaption></figure>
+<figure><div class="frame"><img class="site" src="stills/game-home.jpg" alt="Dark game gallery after switching modes"></div><figcaption>08.0–11.0 · Mode switch</figcaption></figure>
+<figure><div class="frame panel dark"><div><h2>Five Mics Mobile TCG</h2><p>Mobile game UI</p></div><div class="phones"><img src="../assets/five-mics-mobile/ZOvSeujYzrIXS4zmhOByav2XfZY.png" alt="Battle lobby"><img src="../assets/five-mics-mobile/QyFhCYZE6pj8XvpRW9cFtzOxlVc.png" alt="Battle board"></div></div><figcaption>11.0–15.0 · Lobby → battle</figcaption></figure>
+<figure><div class="frame panel dark"><div><h2>Light It Out</h2><p>Flashlight-controlled arcade</p></div><div class="arcade"><img src="stills/arcade.jpg" alt="Player aiming a flashlight at the arcade cabinet"></div></div><figcaption>15.0–19.5 · Flashlight → maze</figcaption></figure>
+<figure><div class="frame end"><h2>Yi-Hsing (Kayla) Chen</h2><p>kaylac2415.github.io/kayla-portfolio/</p><img src="stills/switch.jpg" alt=""></div><figcaption>19.5–23.0 · End card</figcaption></figure>
+</main>
+</html>
