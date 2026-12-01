@@ -87,7 +87,7 @@
       sequence(closing, ['.dark-thanks, h2', 'a']);
     });
     gallery.querySelectorAll('.light-project, .dark-project').forEach(project => {
-      sequence(project, ['.project-cover-link img', '.project-plaque > div, .dark-caption-top', '.project-plaque > p, .dark-description']);
+      sequence(project, ['.project-cover-link img', '.project-plaque, .dark-caption-top', '.dark-description']);
     });
   }
 

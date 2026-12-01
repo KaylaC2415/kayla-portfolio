@@ -206,3 +206,34 @@ body:has(.case-lightbox[open]){overflow:hidden}
 }
 
 #problem .event-problem-diagram { width: 75%; max-width: 345px; }
+
+
+.case-preview > .event-dashboard-preview {
+  max-width: 1000px;
+  margin: 0 auto var(--case-grid-gap, 16px);
+}
+
+.event-dashboard-preview figcaption {
+  margin-block-start: 10px;
+  color: var(--muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.screen-grid.event-secondary-previews {
+  gap: 8px;
+}
+
+@media (min-width: 721px) and (max-width: 1099px) {
+  .event-secondary-previews > :last-child {
+    grid-column: 1 / -1;
+    width: calc((100% - 8px) / 2);
+    justify-self: center;
+  }
+}
+
+@media (min-width: 1100px) {
+  .screen-grid.event-secondary-previews {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
