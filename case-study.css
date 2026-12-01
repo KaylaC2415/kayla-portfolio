@@ -204,3 +204,5 @@ body:has(.case-lightbox[open]){overflow:hidden}
   height: calc(100% - 32px);
   margin-block: 16px;
 }
+
+#problem .event-problem-diagram { width: 75%; max-width: 345px; }
