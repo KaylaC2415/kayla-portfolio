@@ -308,4 +308,5 @@
 #project-viewer { border-radius: 10px; }
 #viewer-site:hover { text-decoration: none; }
 
+#project-viewer .viewer-media:not(.is-filmstrip),
 #project-viewer .viewer-media :is(img, video, canvas) { border-radius: 10px; }
