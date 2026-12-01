@@ -94,7 +94,7 @@ const viewerImage=document.querySelector('#viewer-image');
 const viewerStill=document.querySelector('#viewer-still');
 const animationToggle=document.querySelector('#animation-toggle');
 let viewedProject=null,playing=false;
-function setAnimation(play){playing=play;viewerImage.style.visibility=(!viewedProject?.animated||play)?'visible':'hidden';viewerStill.hidden=!viewedProject?.animated||play;animationToggle.textContent=play?'Pause animation':'Play animation';animationToggle.setAttribute('aria-pressed',String(play));}
+function setAnimation(play){playing=play;viewerImage.style.visibility=(!viewedProject?.animated||play)?'visible':'hidden';viewerStill.hidden=!viewedProject?.animated||play;animationToggle.querySelectorAll('.nav-roll > span').forEach(label=>{label.textContent=play?'Pause animation':'Play animation'});animationToggle.setAttribute('aria-pressed',String(play));}
 let slideIndex=0;
 const viewerVideo=document.querySelector('#viewer-video');
 const viewerMedia=viewer.querySelector('.viewer-media');
@@ -180,17 +180,19 @@ mobilePlayground.addEventListener('change',()=>{
 });
 let imageSlideMotion;
 let outgoingImage;
+let slideRequest = 0;
 function clearOutgoingImage() {
  outgoingImage?.remove();
  outgoingImage = null;
 }
-function showSlide(index,direction=0){
- imageSlideMotion?.cancel();
- clearOutgoingImage();
+async function showSlide(index,direction=0){
+ const request = ++slideRequest;
  const slides=viewedProject.media||[{src:viewedProject.src,type:'img'}];
  slideIndex=(index+slides.length)%slides.length;
  viewerControls.hidden=stripSlides.length>0||slides.length<2;
  if(stripSlides.length){
+  imageSlideMotion?.cancel();
+  clearOutgoingImage();
   viewerVideo.hidden=true;
   viewerImage.hidden=true;
   viewerStill.hidden=true;
@@ -204,19 +206,35 @@ function showSlide(index,direction=0){
  scrollProgress.hidden=true;
  const slide=slides[slideIndex],isVideo=slide.type==='video';
  const slideImages = direction && slides.length > 1 && !mobilePlayground.matches && !reduced.matches && viewer.open && !closingViewer;
+ if (slideImages && !isVideo) {
+  const incoming = new Image();
+  incoming.src = slide.src;
+  try { await incoming.decode(); } catch {}
+  if (request !== slideRequest || !viewer.open || closingViewer) return;
+ }
+ imageSlideMotion?.cancel();
+ clearOutgoingImage();
  if (slideImages && !isVideo && !viewerImage.hidden && viewerImage.complete && viewerImage.naturalWidth) {
   const image = viewerStill.hidden ? viewerImage : viewerStill;
   const rect = image.getBoundingClientRect();
   const mediaRect = viewerMedia.getBoundingClientRect();
-  outgoingImage = document.createElement('canvas');
-  outgoingImage.width = Math.max(1, Math.round(rect.width));
-  outgoingImage.height = Math.max(1, Math.round(rect.height));
-  outgoingImage.getContext('2d').drawImage(image, 0, 0, outgoingImage.width, outgoingImage.height);
+  const style = getComputedStyle(image);
+  if (image === viewerImage) {
+   outgoingImage = new Image();
+   outgoingImage.src = viewerImage.currentSrc || viewerImage.src;
+   outgoingImage.alt = '';
+  } else {
+   outgoingImage = document.createElement('canvas');
+   outgoingImage.width = viewerStill.width;
+   outgoingImage.height = viewerStill.height;
+   outgoingImage.getContext('2d').drawImage(viewerStill, 0, 0);
+  }
   outgoingImage.className = 'viewer-outgoing-image';
   outgoingImage.setAttribute('aria-hidden', 'true');
   Object.assign(outgoingImage.style, {
    left: `${rect.left - mediaRect.left}px`, top: `${rect.top - mediaRect.top}px`,
    width: `${rect.width}px`, height: `${rect.height}px`,
+   objectFit: style.objectFit, objectPosition: style.objectPosition,
   });
   viewerMedia.append(outgoingImage);
  }
@@ -237,6 +255,7 @@ function showSlide(index,direction=0){
 
   function presentImage(){
    viewerImage.onload=null;
+   if (request !== slideRequest) return;
    if(viewedProject.animated){
     viewerStill.width=viewerImage.naturalWidth;
     viewerStill.height=viewerImage.naturalHeight;
@@ -296,6 +315,7 @@ viewer.addEventListener('cancel',event=>{
  closeProjectViewer();
 });
 viewer.addEventListener('close',()=>{
+ ++slideRequest;
  viewerImage.onload=null;
  clearOutgoingImage();
  imageSlideMotion?.cancel();
@@ -310,7 +330,7 @@ reduced.addEventListener('change',()=>{
  if(closingViewer)viewer.close();
  else viewerMotion?.cancel();
 });
-function openProject(index){viewedProject=projects[index];viewer.dataset.category=viewedProject.category;viewer.style.setProperty('--viewer-accent',{'ui-ux':'#f9c8de',visuals:'#ff7d65',games:'#f5f2d3',motions:'#fae592'}[viewedProject.category]);const site=document.querySelector('#viewer-site');site.hidden=!viewedProject.url;if(viewedProject.url){site.href=viewedProject.url;site.firstChild.textContent=viewedProject.category==='games'?'Play game ':'View site ';}document.querySelector('#viewer-title').textContent=viewedProject.title;document.querySelector('#viewer-meta').textContent=viewedProject.meta;document.querySelector('#viewer-description').textContent=viewedProject.description||'';configureFilmstrip();viewer.showModal();showSlide(0);animateViewerOpen();}
+function openProject(index){viewedProject=projects[index];viewer.dataset.category=viewedProject.category;const site=document.querySelector('#viewer-site');site.hidden=!viewedProject.url;if(viewedProject.url){site.href=viewedProject.url;const label=viewedProject.category==='games'?'Play game':'View site';site.querySelectorAll('.nav-roll > span').forEach(beat=>{beat.textContent=label});}document.querySelector('#viewer-title').textContent=viewedProject.title;document.querySelector('#viewer-meta').textContent=viewedProject.meta;document.querySelector('#viewer-description').textContent=viewedProject.description||'';configureFilmstrip();viewer.showModal();showSlide(0);animateViewerOpen();}
 document.querySelector('#viewer-prev').addEventListener('click',()=>showSlide(slideIndex-1,-1));
 document.querySelector('#viewer-next').addEventListener('click',()=>showSlide(slideIndex+1,1));
 viewer.addEventListener('keydown',event=>{if(event.target.tagName==='VIDEO')return;if(event.key==='ArrowRight'||event.key==='ArrowLeft'){event.preventDefault();const direction=event.key==='ArrowRight'?1:-1;showSlide(slideIndex+direction,direction)}});

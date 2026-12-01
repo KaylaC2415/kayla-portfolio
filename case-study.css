@@ -151,3 +151,43 @@ body:has(.case-lightbox[open]){overflow:hidden}
     to { opacity: 1; translate: 0 0; }
   }
 }
+
+.case-cover,
+.case-overview,
+.case-preview,
+.case-layout {
+  max-width: 1280px;
+  padding-inline: 36px;
+}
+
+@media (max-width: 720px) {
+  .case-cover,
+  .case-overview,
+  .case-preview,
+  .case-layout { padding-inline: 22px; }
+}
+
+.focus-comparison > div,
+.fmc-scope-grid > div,
+.chi-insights > div,
+.chi-jobs > div,
+.chi-table-scroll,
+.website-challenges > div,
+.tcg-design-notes > div,
+.tcg-results > div,
+.tcg-decision,
+.tcg-video-frame,
+.lio-notes > div,
+#case-main img,
+#case-main video,
+.case-lightbox .lightbox-image {
+  border-radius: 10px;
+}
+
+#product-focus .focus-comparison > div:first-child ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 20px;
+}
+
+.case-overview > a[target="_blank"] { border-radius: 999px; }

@@ -17,9 +17,14 @@
 .fmc-production-meta dd{line-height:1.45}
 
 .fmc-production-meta dd{font-size:15.4px;font-weight:400}
-.fmc-live-link{background:#86d3e3;padding:10px 16px;border-radius:0;text-decoration:none;min-height:44px}
+.fmc-live-link{background:#86d3e3;padding:10px 16px;border-radius:999px;text-decoration:none;min-height:44px}
 .fmc-live-link:hover{text-decoration:none;background:#7ecbdb}
 
 @media (max-width: 1024px) {
   .fmc-production-meta { grid-template-columns: 1fr; }
+}
+
+#production .fmc-resale-workflow {
+  width: 70%;
+  margin-inline: auto;
 }
