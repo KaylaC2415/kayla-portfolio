@@ -5,6 +5,7 @@
 .fmc-research-logos img{max-height:48px}
 .fmc-feature-grid .case-image{min-width:0}
 .fmc-feature-grid .case-image-trigger img{aspect-ratio:3024 / 1964;object-fit:contain}
+.fmc-feature-grid .case-image-trigger .fmc-cover-crop{object-fit:cover}
 .fmc-exploration{border-bottom:0}
 #core-experience.case-section { padding-bottom: 0; }
 .fmc-production-meta{border-top:0;padding-top:0;margin-top:16px}

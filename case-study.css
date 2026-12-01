@@ -191,3 +191,14 @@ body:has(.case-lightbox[open]){overflow:hidden}
 }
 
 .case-overview > a[target="_blank"] { border-radius: 999px; }
+
+.case-lightbox:has(.lightbox-image[src$="/8p0CdQ70E4hZsamYH9St554q0.png"]) {
+  padding-inline: 12px;
+}
+
+.case-lightbox .lightbox-image[src$="/8p0CdQ70E4hZsamYH9St554q0.png"] {
+  background-color: var(--paper);
+  padding-inline: 2.5%;
+  height: calc(100% - 32px);
+  margin-block: 16px;
+}
