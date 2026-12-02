@@ -347,10 +347,25 @@ const aboutPanel=document.querySelector('#about-dialog');
 document.querySelector('.about-me-button').addEventListener('click',()=>{const url=new URL('about',location.href);url.searchParams.set('from',params.get('from')||'product');if(params.get('return'))url.searchParams.set('return',params.get('return'));url.searchParams.set('origin','playground');url.searchParams.set('category',activeCategory||'ui-ux');url.searchParams.set('position',String(exhibit.scrollLeft));location.href=url.href});
 document.querySelector('.about-close').addEventListener('click',()=>aboutPanel.close());
 
+const marketingViewer = document.querySelector('#marketing-viewer');
+const marketingContent = marketingViewer.querySelector('.marketing-content');
+const marketingMedia = document.querySelector('#marketing-media');
+document.querySelector('[aria-controls="marketing-viewer"]').addEventListener('click', () => {
+ marketingContent.replaceChildren(marketingMedia.content.cloneNode(true));
+ marketingViewer.showModal();
+ marketingContent.scrollTop = 0;
+ syncGalleryVideos();
+});
+marketingViewer.addEventListener('close', () => {
+ marketingContent.querySelectorAll('video').forEach(video => video.pause());
+ marketingContent.replaceChildren();
+ syncGalleryVideos();
+});
+
 // Decode and play only artwork that is currently inside the exhibition viewport.
 const galleryVideos=[...document.querySelectorAll('.gallery-video')];
-const videoObserver=new IntersectionObserver(entries=>{for(const entry of entries){const video=entry.target;if(entry.isIntersecting&&!reduced.matches&&!viewer.open&&!document.hidden)video.play().catch(()=>{});else video.pause();}},{root:exhibit,threshold:.15});
+const videoObserver=new IntersectionObserver(entries=>{for(const entry of entries){const video=entry.target;if(entry.isIntersecting&&!reduced.matches&&!viewer.open&&!marketingViewer.open&&!document.hidden)video.play().catch(()=>{});else video.pause();}},{root:exhibit,threshold:.15});
 galleryVideos.forEach(video=>{video.loop=true;video.preload='auto';video.addEventListener('loadeddata',syncGalleryVideos);video.addEventListener('canplay',syncGalleryVideos);videoObserver.observe(video)});
-function syncGalleryVideos(){galleryVideos.forEach(video=>{const rect=video.getBoundingClientRect();if(!viewer.open&&!document.hidden&&!reduced.matches&&rect.right>0&&rect.left<innerWidth)video.play().catch(()=>{});else video.pause()})}
+function syncGalleryVideos(){galleryVideos.forEach(video=>{const rect=video.getBoundingClientRect();if(!viewer.open&&!marketingViewer.open&&!document.hidden&&!reduced.matches&&rect.right>0&&rect.left<innerWidth)video.play().catch(()=>{});else video.pause()})}
 viewer.addEventListener('close',syncGalleryVideos);new MutationObserver(syncGalleryVideos).observe(viewer,{attributes:true,attributeFilter:['open']});
 document.addEventListener('visibilitychange',syncGalleryVideos);reduced.addEventListener('change',syncGalleryVideos);
