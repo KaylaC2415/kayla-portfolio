@@ -62,10 +62,11 @@
 
 .chi-group-toggle, .chi-table-label { display: none; }
 
+#design-highlight .chi-comparison { width: 100%; }
+#design-highlight .chi-comparison .case-image-trigger { height: auto; }
+#design-highlight .chi-comparison img { width: 100%; height: auto; }
+
 @media (max-width: 720px) {
-  #design-highlight .chi-comparison { width: 100%; }
-  #design-highlight .chi-comparison .case-image-trigger { height: auto; }
-  #design-highlight .chi-comparison img { width: 100%; height: auto; }
   .chi-research-stats { grid-template-columns: 1fr; }
   #research .chi-table-label {
     display: block;

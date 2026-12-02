@@ -113,7 +113,7 @@ document.fonts.ready.then(()=>requestAnimationFrame(restoreGalleryEntry));
 addEventListener('pageshow',event=>{if(event.persisted)requestAnimationFrame(restoreGalleryEntry)});
 
 const aboutDialog=document.querySelector('#about-dialog');
-document.querySelector('.about-me-button').addEventListener('click',()=>{rememberGalleryEntry();const url=new URL('about.html',location.href);url.searchParams.set('from',root.dataset.mode);url.searchParams.set('return',galleryEntryId);location.href=url.href});
+document.querySelector('.about-me-button').addEventListener('click',()=>{rememberGalleryEntry();const url=new URL('about',location.href);url.searchParams.set('from',root.dataset.mode);url.searchParams.set('return',galleryEntryId);location.href=url.href});
 document.querySelector('.about-close').addEventListener('click',()=>aboutDialog.close());
 
 // User-provided recordings match the destination light state.
