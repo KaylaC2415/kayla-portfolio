@@ -68,3 +68,10 @@ html:root :is(.case-header, .about-header, .play-header) {
   padding-inline-start: var(--wordmark-inset);
   height: calc(50px + var(--wordmark-safe-top));
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  html,
+  .marketing-content {
+    scroll-behavior: smooth;
+  }
+}

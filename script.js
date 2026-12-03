@@ -33,6 +33,7 @@ function updateHeaderVisibility() {
  lastHeaderScrollTop = top;
 }
 function setMode(mode,writeURL=true,transition=false){
+ cancelGalleryWheel();
  headerBar.classList.remove('is-hidden');
  lastHeaderScrollTop = 0;
  cancelModeReturn();const previousLeft=gallery.scrollLeft;
@@ -70,8 +71,10 @@ function move(step){cancelModeReturn();const target=Math.max(0,Math.min(stops.le
 document.querySelector('.light-piece-next').addEventListener('click',()=>move(1));
 
 gallery.addEventListener('pointerdown',cancelModeReturn);
-gallery.addEventListener('wheel',e=>{if(!e.ctrlKey)cancelModeReturn();if(mobileGallery.matches||e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;const delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?gallery.clientWidth:1);if(delta){e.preventDefault();gallery.scrollLeft+=delta}},{passive:false});
-gallery.addEventListener('keydown',e=>{if(e.target!==gallery||mobileGallery.matches)return;cancelModeReturn();if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}if(e.key==='Home'){e.preventDefault();gallery.scrollTo({left:0})}if(e.key==='End'){e.preventDefault();gallery.scrollTo({left:gallery.scrollWidth})}});
+const cancelGalleryWheel = enableHorizontalWheel(gallery, mobileGallery, reduced, event => {
+ if (!event.ctrlKey) cancelModeReturn();
+});
+gallery.addEventListener('keydown',e=>{if(e.target!==gallery||mobileGallery.matches)return;cancelModeReturn();if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}if(e.key==='Home'){e.preventDefault();gallery.scrollTo({left:0,behavior:reduced.matches?'instant':'smooth'})}if(e.key==='End'){e.preventDefault();gallery.scrollTo({left:gallery.scrollWidth,behavior:reduced.matches?'instant':'smooth'})}});
 function updateIndex(){if(mobileGallery.matches){const threshold=gallery.getBoundingClientRect().top+gallery.clientHeight*.4;current=0;stops.forEach((stop,i)=>{if(stop.getBoundingClientRect().top<=threshold)current=i});return}const point=gallery.scrollLeft+gallery.clientWidth*.4;let nearest=0;let distance=Infinity;stops.forEach((stop,i)=>{const d=Math.abs(stopLeft(stop)+stop.getBoundingClientRect().width/2-point);if(d<distance){nearest=i;distance=d}});if(gallery.scrollLeft<20)nearest=0;if(gallery.scrollLeft>=gallery.scrollWidth-gallery.clientWidth-5)nearest=stops.length-1;current=nearest;document.querySelector('#light-piece-index').textContent=`${String(Math.max(1,Math.min(root.dataset.mode==='games'?4:3,current))).padStart(2,'0')} / ${root.dataset.mode==='games'?'04':'03'}`;document.querySelector('#piece-index').textContent=`Piece ${String(current+1).padStart(2,'0')} / 05`;document.querySelector('#prev').disabled=current===0;document.querySelector('#next').disabled=current===stops.length-1}
 let queued=false;gallery.addEventListener('scroll',()=>{if(!queued){queued=true;requestAnimationFrame(()=>{updateIndex();updateHeaderVisibility();queued=false})}},{passive:true});addEventListener('resize',()=>{resizeExhibition();updateIndex()});
 setMode(new URLSearchParams(location.search).get('mode'),false);
